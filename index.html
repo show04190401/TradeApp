@@ -94,11 +94,53 @@ h1{font:600 20px var(--font-head);letter-spacing:.06em}
 .autobk{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 
 /* ---------- layout ---------- */
-.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"pcal" "hero" "stats" "pace" "daily" "history" "settings"}
-#hero{grid-area:hero} #stats{grid-area:stats} #pace{grid-area:pace} #chart-daily{grid-area:daily} #history{grid-area:history} #p-cal{grid-area:pcal} #settings{grid-area:settings}
+.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"pfilter" "psum" "stats" "hero" "pace" "daily" "pcal" "history" "settings"}
+#hero{grid-area:hero} #stats{grid-area:stats} #pace{grid-area:pace} #chart-daily{grid-area:daily} #history{grid-area:history} #p-cal{grid-area:pcal} #settings{grid-area:settings} #p-sum{grid-area:psum} #p-filter{grid-area:pfilter}
 @media (min-width:900px){
-  .layout{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pcal pcal" "hero stats" "pace daily" "settings history";align-items:start}
+  .layout{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pfilter pfilter" "psum hero" "pcal pcal" "pace daily" "stats history" "settings history";align-items:start}
 }
+/* 区分の絞り込み：ページ全体に効く。スクロールしても上に残す */
+#p-filter{position:sticky;top:0;z-index:7;background:var(--bg);padding:max(8px, env(safe-area-inset-top, 0px)) 0 8px;margin:-8px 0 -8px}
+#p-filter .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:480px}
+#p-filter .seg button{padding:0 8px}
+/* 目標カードは明るい面に（濃い面は一番上の「期間の損益」だけ） */
+.hero.goal{--hero-bg:var(--surface);--hero-fg:var(--fg);--hero-muted:var(--muted);--hero-line:var(--line);--hero-gold:var(--gold-fill);--pos-hero:var(--pos);--neg-hero:var(--neg)}
+.hero.goal .big{font-size:28px}
+.hero.goal .linkbtn{color:var(--gold);font-size:12px;min-height:44px;padding:0}
+/* 期間の損益 */
+.perrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.perseg{display:inline-grid;grid-auto-flow:column;gap:4px;background:var(--hero-line);border-radius:var(--rs);padding:4px}
+.perseg button{border:0;background:none;color:var(--hero-muted);min-height:40px;min-width:44px;padding:0 12px;border-radius:8px;font:400 14px var(--font-ui);cursor:pointer}
+.perseg button[aria-selected=true]{background:var(--hero-fg);color:var(--hero-bg);font-weight:500}
+.pnav{display:flex;align-items:center;gap:0;margin:8px -8px 0}
+.pnav button{min-width:44px;min-height:44px;border:0;background:none;color:var(--hero-fg);border-radius:var(--rs);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pnav button:disabled{opacity:.25;cursor:default}
+.pnav .plab{font:500 20px var(--font-head);letter-spacing:.06em;padding:0 4px;white-space:nowrap}
+.pnav .tdy{margin-left:auto;font:400 12px var(--font-ui);color:var(--hero-gold);padding:0 8px;letter-spacing:.04em}
+#p-sum .big{margin:4px 0 4px}
+.psub{font-size:12px;color:var(--hero-muted);letter-spacing:.04em}
+#p-sum .kpis{margin-top:16px}
+#p-sum .kpis dd small b{font-weight:500}
+.pbars{margin:16px -4px 0}
+.pbars .zero{stroke:var(--hero-line);stroke-width:1}
+.pbars .v.pos{fill:var(--pos-hero)} .pbars .v.neg{fill:var(--neg-hero)}
+.pbars .pb{cursor:pointer;outline:none}
+.pbars .pb .v{opacity:.5;transition:opacity var(--dur) var(--ease)}
+.pbars .pb.sel .v,.pbars .pb:hover .v{opacity:1}
+.pbars .pb .hit{fill:transparent}
+.pbars .pb:focus-visible .hit{stroke:var(--hero-gold);stroke-width:1.5}
+.pbars .sel-u{stroke:var(--hero-gold);stroke-width:2;stroke-linecap:round}
+.pbars text{fill:var(--hero-muted);font:400 12px var(--font-num)}
+.pbars text.vl{fill:var(--hero-fg);font-weight:500}
+.pcat{margin-top:16px;padding-top:8px;border-top:1px solid var(--hero-line)}
+.pcat button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:3.5em minmax(0,1fr) auto;align-items:center;gap:8px 16px;min-height:44px;font-size:12px;color:var(--hero-muted)}
+.pcat button:focus-visible{outline:2px solid var(--hero-gold);outline-offset:2px;border-radius:4px}
+.pcat b{font:400 14px var(--font-num);font-variant-numeric:tabular-nums}
+.pcat .pcbar{height:6px;border-radius:3px;background:var(--hero-line);overflow:hidden;display:block}
+.pcat .pcbar i{display:block;height:100%;border-radius:3px;transition:width .4s var(--ease)}
+.pcat .pcbar i.pos{background:var(--pos-hero)} .pcat .pcbar i.neg{background:var(--neg-hero)}
+.pempty{margin-top:16px;font-size:14px;color:var(--hero-muted)}
+.kpis+.kpis{margin-top:16px}
 .card{background:var(--surface);border-radius:var(--r);padding:24px;min-width:0;overflow:hidden;box-shadow:var(--shadow);border:1px solid transparent}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card{border-color:var(--line)}}
 :root[data-theme="dark"] .card{border-color:var(--line)}
@@ -228,6 +270,10 @@ svg{display:block;max-width:100%}
 .lbl{font:500 12px var(--font-num);fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
 .lbl.gold{fill:var(--gold)} .lbl.mut{fill:var(--muted);font-weight:400}
 .bar-pos{fill:var(--pos)} .bar-neg{fill:var(--neg)}
+.tipg{cursor:pointer} .tiphit{fill:transparent}
+.tipg.on .tiphit{fill:var(--area)}
+.ctip{font:400 12px var(--font-num);color:var(--muted);min-height:20px;margin-top:8px;font-variant-numeric:tabular-nums}
+.ctip.on{color:var(--fg);font-weight:500}
 
 /* ---------- segmented controls ---------- */
 .seg{display:inline-grid;grid-auto-flow:column;background:var(--surface-2);border-radius:var(--r);padding:4px;gap:4px}
@@ -297,11 +343,30 @@ svg{display:block;max-width:100%}
 .top:has(>div>.sr){margin:0;min-height:0}
 
 /* ---------- cash flow ---------- */
-#cash-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"cloans" "ctable" "clist"}
-#c-table{grid-area:ctable} #c-hero{margin-bottom:16px} #c-loans{grid-area:cloans} #c-list{grid-area:clist}
+#cash-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"cloans" "ctable" "csubs" "clist"}
+#c-table{grid-area:ctable} #c-hero{margin-bottom:16px} #c-loans{grid-area:cloans} #c-list{grid-area:clist} #c-budget{grid-area:cbudget} #c-subs{grid-area:csubs}
 @media (min-width:900px){
-  #cash-grid{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cloans clist" "ctable ctable";align-items:start}
+  #cash-grid{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"csubs clist" "cloans clist" "ctable ctable";align-items:start}
 }
+/* 予算と実績 */
+.bud{padding:12px 0;border-top:1px solid var(--line)}
+.bud:first-of-type{border-top:0}
+.bud-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.bud-h .n{font:400 14px var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bud-h .n small{color:var(--muted);font-size:12px;margin-left:4px}
+.bbar{position:relative;height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.bbar i{position:absolute;top:0;bottom:0;left:0;border-radius:4px}
+.bbar i.done{background:var(--gold-fill)} .bbar i.plan{background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold-fill)}
+.bbar.over i.done{background:var(--neg)}
+.bud-s{font-size:12px;color:var(--muted);margin-top:4px}
+.bud-s b{font-weight:500}
+.bud-ed .field{margin-top:8px}
+.tgl{min-height:44px;padding:0 12px;border-radius:var(--rs);border:1px solid var(--line-2);background:transparent;color:var(--muted);font:400 12px var(--font-ui);cursor:pointer}
+.tgl[aria-pressed=true]{background:var(--btn-bg);color:var(--btn-fg);border-color:transparent}
+.subtot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 8px}
+.subtot div{background:var(--surface-2);border-radius:var(--rs);padding:8px 12px;min-width:0}
+.subtot dt{font-size:12px;color:var(--muted)}
+.subtot dd{margin:0;font:400 14px var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
 .cfhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .cfhead .sub{font-family:var(--font-num);font-variant-numeric:tabular-nums}
 .actrow{display:flex;gap:8px;margin-bottom:16px;justify-content:flex-end}
@@ -437,6 +502,17 @@ table.cf{border-collapse:separate;border-spacing:0;width:100%;min-width:max-cont
 html.lock,html.lock body{overflow:hidden}
 button:not(:disabled):active,summary:active,.chip:active{opacity:.64}
 button,summary,.chip{transition:opacity 120ms var(--ease)}
+.dchips{display:flex;gap:8px}
+.chip.sm{min-height:44px;min-width:64px;font-size:12px}
+.btnrow2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;align-items:end}
+.btnrow2 .btn.ghost{margin-top:24px;min-height:48px}
+.btnrow2 .btn[hidden]+.btn,.btnrow2:has(.btn[hidden]){grid-template-columns:minmax(0,1fr)}
+.hsearch{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+.hsearch>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:500}
+.hsearch>summary small{color:var(--gold);font-weight:400;font-size:12px}
+.hs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}
+.hs-grid .hs-q{grid-column:1/-1}
+.hs-grid .field{margin-top:8px}
 .codebox{font:400 16px/1.5 var(--font-num);padding:16px;word-break:break-all;resize:vertical}
 
 /* ---------- bottom tab bar / FAB / toast ---------- */
@@ -557,10 +633,10 @@ details.inner>summary{font:500 14px var(--font-ui)}
   <div id="warn" class="note warn" role="alert" hidden></div>
 
   <div class="layout view" id="view-pnl">
-
-
+    <div id="p-filter"></div>
+    <section class="card hero" id="p-sum" aria-live="polite"></section>
     <section class="card" id="p-cal"></section>
-    <section class="card hero" id="hero" aria-live="polite"></section>
+    <section class="card hero goal" id="hero" aria-live="polite"></section>
     <section class="stats" id="stats" aria-label="期間別の損益"></section>
     <section class="card" id="pace"></section>
     <section class="card" id="chart-daily"></section>
@@ -583,7 +659,6 @@ details.inner>summary{font:500 14px var(--font-ui)}
             <p class="hint">新しい目標に切り替えるときに、その開始日を入れます。たとえば 10/23 を入れると、10/23以降の損益だけで目標の達成度とペースを計算します。空欄なら、すべての記録で数えます。</p>
           </div>
           <label class="check" hidden><input type="checkbox" id="s-hol" checked>祝日・年末年始を営業日に数えない</label>
-          <p class="hint" hidden>祝日データは2026〜2027年分です。それ以降は土日だけを除いて数えます。</p>
           <button class="btn" type="submit">目標を保存</button>
           <p id="s-msg" class="msg" role="status"></p>
         </form>
@@ -596,6 +671,8 @@ details.inner>summary{font:500 14px var(--font-ui)}
     <div class="cfnav" id="c-nav"></div>
     <div class="actrow" id="c-acts"></div>
     <div id="cash-grid">
+    <section class="card" id="c-budget" hidden></section><!-- 予算の欄は使わないので出さない（保存済みの予算の金額は消さずに残す） -->
+    <section class="card" id="c-subs"></section>
     <section class="card" id="c-loans" hidden></section>
     <section class="card" id="c-table"></section>
     <section class="card" id="c-list"></section>
@@ -660,10 +737,6 @@ details.inner>summary{font:500 14px var(--font-ui)}
       <section class="card" id="form-card" hidden>
       <h2>損益を記録</h2>
       <form id="entry-form" novalidate>
-        <div class="field">
-          <label for="f-date">日付</label>
-          <input type="date" id="f-date">
-        </div>
         <div class="field catfield">
           <label for="f-cat">区分</label>
           <select id="f-cat"><option value="stock">株式</option><option value="p">P</option><option value="other">その他</option></select>
@@ -681,10 +754,15 @@ details.inner>summary{font:500 14px var(--font-ui)}
           <p class="hint">▲5,000 や -5,000 と入力しても損失として記録します。</p>
         </div>
         <div class="field">
+          <label for="f-date">日付</label>
+          <input type="date" id="f-date">
+          <div class="dchips"><button type="button" class="chip sm" data-dset="f-date|0">今日</button><button type="button" class="chip sm" data-dset="f-date|-1">昨日</button></div>
+        </div>
+        <div class="field">
           <label for="f-memo">メモ（任意）</label>
           <input id="f-memo" type="text" maxlength="60" autocomplete="off">
         </div>
-        <button class="btn" id="f-submit" type="submit">記録する</button>
+        <div class="btnrow2"><button class="btn" id="f-submit" type="submit">記録する</button><button class="btn ghost" id="f-again" type="submit">記録して続ける</button></div>
         <button class="btn ghost" id="f-delete" type="button" hidden>この記録を削除</button>
         <button class="btn ghost" id="f-cancel" type="button" hidden>編集をやめる</button>
         <p id="f-msg" class="msg" role="status"></p>
@@ -697,6 +775,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
         <div class="field">
           <label for="ci-date">日付</label>
           <input type="date" id="ci-date">
+          <div class="dchips"><button type="button" class="chip sm" data-dset="ci-date|0">今日</button><button type="button" class="chip sm" data-dset="ci-date|-1">昨日</button></div>
         </div>
         <div class="field catfield">
           <label for="ci-cat">区分</label>
@@ -725,7 +804,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
           <input id="ci-memo" type="text" maxlength="60" autocomplete="off">
         </div>
         <p class="hint">損益は、損益タブの記録から自動で入ります。</p>
-        <button class="btn" id="ci-submit" type="submit">追加する</button>
+        <div class="btnrow2"><button class="btn" id="ci-submit" type="submit">追加する</button><button class="btn ghost" id="ci-again" type="submit">追加して続ける</button></div>
         <button class="btn ghost" id="ci-cancel" type="button" hidden>編集をやめる</button>
         <p id="ci-msg" class="msg" role="status"></p>
         </div>
@@ -766,6 +845,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
           <div class="field">
             <label for="cr-from">開始月（任意）</label>
             <input type="month" id="cr-from">
+            <p class="hint">空欄なら、まだ来ていない最初の回から始めます（過ぎた月には入れません）。過去の月から入れたいときだけ、開始月を選んでください。</p>
           </div>
           <button class="btn" id="cr-submit" type="submit">定期に追加</button>
           <button class="btn ghost" id="cr-cancel" type="button" hidden>編集をやめる</button>
@@ -849,12 +929,6 @@ details.inner>summary{font:500 14px var(--font-ui)}
     applyTheme(t);
   });
   var TZ = 'Asia/Tokyo', DAY = 86400000, WD = ['日', '月', '火', '水', '木', '金', '土'];
-  var HOL = new Set((
-    '2026-01-01 2026-01-12 2026-02-11 2026-02-23 2026-03-20 2026-04-29 2026-05-03 2026-05-04 2026-05-05 2026-05-06 ' +
-    '2026-07-20 2026-08-11 2026-09-21 2026-09-22 2026-09-23 2026-10-12 2026-11-03 2026-11-23 2026-12-31 ' +
-    '2027-01-01 2027-01-02 2027-01-03 2027-01-11 2027-02-11 2027-02-23 2027-03-22 2027-04-29 2027-05-03 2027-05-04 ' +
-    '2027-05-05 2027-07-19 2027-08-11 2027-09-20 2027-09-23 2027-10-11 2027-11-03 2027-11-23 2027-12-31'
-  ).split(' '));
   var DEFAULTS = { targetAmount: 150000, targetDate: '2026-12-30', excludeHolidays: true }; /* 目標は月単位（今月1日〜月末）。日付は下で今月に合わせる */
 
   var CATS = [['oout', '支出', 'out'], ['rep', '返済', 'out'], ['brw', '借入', 'in'], ['rak', '楽天カード', 'out'], ['amz', 'Amazonカード', 'out'], ['oin', '収入', 'in'], ['sal', '給与等', 'in']];
@@ -899,12 +973,6 @@ details.inner>summary{font:500 14px var(--font-ui)}
   var mondayOf = function (s) { return addDays(s, -((dow(s) + 6) % 7)); };
   var md = function (s) { var p = s.split('-'); return (+p[1]) + '/' + (+p[2]); };
   var daysBetween = function (a, b) { return Math.round((pd(b) - pd(a)) / DAY); };
-  var isBiz = function (s, ex) { var w = dow(s); if (w === 0 || w === 6) return false; return !(ex && HOL.has(s)); };
-  function bizDays(from, to, ex) {
-    var n = 0, end = pd(to);
-    for (var t = pd(from); t <= end; t += DAY) { if (isBiz(fd(t), ex)) n++; }
-    return n;
-  }
   var dateJp = function (s) { return s.replace(/-/g, '/') + '（' + WD[dow(s)] + '）'; };
   var curMonth = function () { return todayStr().slice(0, 7); };
   var addMonths = function (m, n) {
@@ -921,8 +989,11 @@ details.inner>summary{font:500 14px var(--font-ui)}
   /* ---------- state ---------- */
   var state = {
     entries: {}, settings: { targetAmount: DEFAULTS.targetAmount, targetDate: DEFAULTS.targetDate, targetFrom: DEFAULTS.targetFrom, history: [], excludeHolidays: true, saved: false },
-    cash: { startDate: null, opening: 0, items: {}, recurring: [], loans: [], saved: false }, view: 'pnl', cMonth: null, cDay: '', cEdit: null, lEdit: '', lMsg: '', lOpen: {}, oEdit: false, oMsg: '', fold: { loans: true, list: true }, gOpen: {}, dOpen: {}, gEdit: '', gMsg: '', pOpen: {}, pEdit: null, rEdit: '', rMsg: '', formOpen: false, formMode: 'one', crLoan: '__new', ciLoan: '', armKey: '', armT2: 0,
-    gcat: 'all', pcM: '', pcSel: '', pcCat: 'all', /* 開き直したときは、グラフはいつも「全体」から */
+    cash: { startDate: null, opening: 0, items: {}, recurring: [], loans: [], budgets: {}, saved: false }, view: 'pnl', cMonth: null, cDay: '', cEdit: null, lEdit: '', lMsg: '', lOpen: {}, oEdit: false, oMsg: '', fold: { loans: true, list: true }, gOpen: {}, dOpen: {}, gEdit: '', gMsg: '', pOpen: {}, pEdit: null, rEdit: '', rMsg: '', formOpen: false, formMode: 'one', crLoan: '__new', ciLoan: '', armKey: '', armT2: 0,
+    gcat: 'all', pcM: '', pcSel: '', /* 開き直したときは、区分はいつも「全体」から */
+    hq: { q: '', from: '', to: '', min: '' }, hOpen: false, bEdit: false, bMsg: '',
+    cfOnly: (function () { try { return localStorage.getItem('pnl-notebook-cfonly') === '1'; } catch (e) { return false; } })(),
+    per: (function () { try { var p = localStorage.getItem('pnl-notebook-per'); return /^(day|week|month|year|all)$/.test(p) ? p : 'month'; } catch (e) { return 'month'; } })(), pAt: '',
     salary: { rows: [] }, sal: { open: false, edit: '', msg: '', arm: '' },
     kind: 'pending', loaded: false, tab: 'daily', limit: 31, armed: false, armT: 0, initDone: false, memOnly: false, dbError: false
   };
@@ -939,7 +1010,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
 
   /* ---------- storage ---------- */
   var LS_KEY = 'pnl-notebook-v1';
-  var BK_KEY = 'pnl-notebook-backups', UNDO_KEY = 'pnl-notebook-undo';
+  var BK_KEY = 'pnl-notebook-backups', UNDO_KEY = 'pnl-notebook-undo', PRE_KEY = 'pnl-notebook-pre-v2';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function lsLoad() {
@@ -1028,10 +1099,12 @@ details.inner>summary{font:500 14px var(--font-ui)}
       o.rows.push({ id: typeof r.id === 'string' && r.id ? r.id.slice(0, 40) : 's' + r.year, year: r.year, annual: num(r.annual), base: num(r.base), bonus: bi.bonus, infl: bi.infl });
     });
     o.rows.sort(function (a, b) { return b.year - a.year; });
+    var lk = v && v.lock;
+    if (lk && /^[0-9a-f]{32}$/.test(lk.s) && /^[0-9a-f]{64}$/.test(lk.h) && Number.isInteger(lk.i) && lk.i >= 100000 && lk.i <= 5000000) o.lock = { s: lk.s, i: lk.i, h: lk.h };
     return o;
   }
   function cleanCash(v) {
-    var o = { startDate: null, opening: 0, items: {}, recurring: [], loans: [], saved: true, startFix: true };
+    var o = { startDate: null, opening: 0, items: {}, recurring: [], loans: [], budgets: {}, saved: true, startFix: true };
     var re = /^\d{4}-\d{2}-\d{2}$/, rm = /^\d{4}-\d{2}$/;
     var item = function (it, i) {
       if (it && LEGACY[it.cat]) it = Object.assign({}, it, { cat: LEGACY[it.cat] });
@@ -1055,7 +1128,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
           if (r && LEGACY[r.cat]) r = Object.assign({}, r, { cat: LEGACY[r.cat] });
           if (!r || !CAT_LABEL[r.cat] || typeof r.amount !== 'number' || !(r.amount > 0) || !Number.isInteger(r.day) || r.day < 1 || r.day > 31) return null;
           return { id: typeof r.id === 'string' && r.id ? r.id : 'r' + i, name: (typeof r.name === 'string' && r.name.trim() ? r.name.trim() : CAT_LABEL[r.cat]).slice(0, 30), cat: r.cat, amount: r.amount, day: r.day, from: typeof r.from === 'string' && rm.test(r.from) ? r.from : '', ovr: (function () { var o = {}; if (r.ovr && typeof r.ovr === 'object') Object.keys(r.ovr).slice(0, 240).forEach(function (k) { var x = r.ovr[k]; if (rm.test(k) && typeof x === 'number' && isFinite(x) && x >= 0) o[k] = Math.round(x); }); return o; })(), dov: (function (src) { var o = {}; if (src && typeof src === 'object') Object.keys(src).slice(0, 240).forEach(function (k) { var x = src[k]; if (rm.test(k) && typeof x === 'string' && re.test(x)) o[k] = x; }); return o; })(r.dov), steps: (function (src) { var o = [], seen = {}; if (Array.isArray(src)) src.slice(0, 36).forEach(function (st) { if (st && typeof st.from === 'string' && rm.test(st.from) && !seen[st.from] && typeof st.amount === 'number' && isFinite(st.amount) && st.amount > 0) { seen[st.from] = 1; o.push({ from: st.from, amount: Math.round(st.amount) }); } }); return o.sort(function (a, b) { return a.from < b.from ? -1 : 1; }); })(r.steps), to: typeof r.to === 'string' && rm.test(r.to) ? r.to : '' };
-        }).filter(Boolean).slice(0, 60);
+        }).filter(Boolean).slice(0, 200); /* 終了済みの定期も過去の月の計算に使うため、多めに残す（有効な定期は別に30件まで） */
       }
       if (Array.isArray(v.loans)) {
         o.loans = v.loans.map(function (l, i) {
@@ -1071,6 +1144,8 @@ details.inner>summary{font:500 14px var(--font-ui)}
           return { extras: extras, ints: ints, pays: pays, dov: (function (src) { var o = {}; if (src && typeof src === 'object') Object.keys(src).slice(0, 240).forEach(function (k) { var x = src[k]; if (rm.test(k) && typeof x === 'string' && re.test(x)) o[k] = x; }); return o; })(l.dov), id: typeof l.id === 'string' && l.id ? l.id : 'l' + i, name: (typeof l.name === 'string' && l.name.trim() ? l.name.trim() : '借入').slice(0, 30), balance: l.balance, rate: rate, payment: l.payment, excl: l.excl === true, via: l.via === 'rak' || l.via === 'amz' ? l.via : '', day: lday, from: typeof l.from === 'string' && rm.test(l.from) ? l.from : '' };
         }).filter(Boolean).slice(0, 20);
       }
+      /* 支出の月予算（区分ごと。0や未設定は予算なし） */
+      if (v.budgets && typeof v.budgets === 'object') ['oout', 'rak', 'amz'].forEach(function (k) { var x = v.budgets[k]; if (typeof x === 'number' && isFinite(x) && x > 0) o.budgets[k] = Math.round(x); });
       if (v.months && typeof v.months === 'object') {
         Object.keys(v.months).forEach(function (m) {
           var r = v.months[m];
@@ -1086,6 +1161,8 @@ details.inner>summary{font:500 14px var(--font-ui)}
   function startLocal() {
     if (state.kind !== 'pending') return;
     state.kind = 'local';
+    /* この版を初めて開いたとき、それまでのデータをそのまま控えておく（保存形式は変えていないが念のため） */
+    var raw0 = lsGet(LS_KEY); if (raw0 && !lsGet(PRE_KEY)) lsSet(PRE_KEY, raw0);
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
     applyLocal(lsLoad());
     window.addEventListener('storage', function (ev) {
@@ -1121,12 +1198,13 @@ details.inner>summary{font:500 14px var(--font-ui)}
     state.kind = 'db';
     state.entries = {};
     var col = db.collection('data/users/' + uid);
+    state.bkCol = db.doc('data/users/' + uid + '/backup').collection('days');
     backend = {
       saveDay: function (date, items) { var d = mkDay(items); return col.doc('d-' + date).set({ date: date, pnl: d.pnl, memo: d.memo, items: items }); },
       removeEntry: function (date) { return col.doc('d-' + date).delete(); },
       saveSettings: function (s) { return col.doc('settings').set({ targetAmount: s.targetAmount, targetDate: s.targetDate, targetFrom: s.targetFrom || '', history: s.history || [], excludeHolidays: s.excludeHolidays }); },
-      saveCash: function (cs) { return col.doc('cashflow').set({ startDate: cs.startDate, opening: cs.opening, items: cs.items, recurring: cs.recurring, loans: cs.loans || [], startFix: true }); },
-      saveSalary: function (sv) { return col.doc('salary').set({ rows: cleanSalary(sv).rows }); }
+      saveCash: function (cs) { return col.doc('cashflow').set({ startDate: cs.startDate, opening: cs.opening, items: cs.items, recurring: cs.recurring, loans: cs.loans || [], budgets: cs.budgets || {}, startFix: true }); },
+      saveSalary: function (sv) { var cs = cleanSalary(sv), body = { rows: cs.rows }; if (cs.lock) body.lock = cs.lock; return col.doc('salary').set(body); }
     };
     col.onSnapshot(function (snap) {
       var e = {}, s = null, cs = null, sv = null;
@@ -1145,9 +1223,24 @@ details.inner>summary{font:500 14px var(--font-ui)}
       if (cs) state.cash = cleanCash(cs);
       state.salary = cleanSalary(sv);
       state.dbError = false; state.loaded = true;
+      if (!state.dbSnapDone) { state.dbSnapDone = true; dbSnap(); }
       render();
     }, function () { state.dbError = true; state.loaded = true; render(); });
     renderSaveState();
+  }
+  /* Claude上の保存先にも、その日最初に開いたときの状態を残す（曜日ごとに上書き＝直近7日分） */
+  function dbSnap() {
+    var bk = state.bkCol; if (!bk || (!Object.keys(state.entries).length && !state.cash.saved)) return;
+    var t = todayStr(), body = JSON.stringify({ entries: state.entries, settings: state.settings, cash: state.cash, salary: state.salary });
+    if (body.length > 240000) { state.bkTooBig = true; renderSaveState(); return; } /* shortcut: 1件256KBまで。超えたら「ファイルに保存」を促す。データが増えたら分割保存に */
+    var put = function (id, onlyIfMissing) {
+      return bk.doc(id).get().then(function (sn) {
+        var v = sn.exists && sn.data();
+        if (v && (onlyIfMissing || v.date === t)) return;
+        return bk.doc(id).set({ date: t, at: Date.now(), data: body });
+      });
+    };
+    put('pre-v2', true).then(function () { return put('w' + dow(t), false); }).catch(function () {});
   }
   function waitForClaude(ms) {
     return new Promise(function (resolve) {
@@ -1172,10 +1265,12 @@ details.inner>summary{font:500 14px var(--font-ui)}
 
   /* ---------- number input ---------- */
   function parseAmount(raw) {
-    var z = String(raw).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[，,\s¥￥円]/g, '');
+    var z = String(raw).replace(/[０-９．]/g, function (c) { return c === '．' ? '.' : String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[，,\s¥￥円]/g, '');
     var neg = /^[-−ー‐▲△]/.test(z);
-    var digits = z.replace(/[^0-9]/g, '');
-    return { neg: neg, value: digits && digits.length <= 12 ? parseInt(digits, 10) : NaN };
+    /* 小数は四捨五入して円にする（以前は小数点を無視して「1500.5」が 15,005 円になっていた） */
+    var num = z.replace(/[^0-9.]/g, ''), ip = num.split('.')[0];
+    if ((num.match(/\./g) || []).length > 1 || !/\d/.test(num)) return { neg: neg, value: NaN };
+    return { neg: neg, value: ip.length <= 12 ? Math.round(parseFloat(num)) : NaN };
   }
 
   /* ---------- chart helpers ---------- */
@@ -1232,6 +1327,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     g += '<path class="cumarea" d="M' + X(d0).toFixed(1) + ' ' + Y(0).toFixed(1) + ' L' + pts.join(' L') + ' L' + X(last).toFixed(1) + ' ' + Y(0).toFixed(1) + ' Z"/>' +
          '<path class="cumline" d="M' + pts.join(' L') + '"/>';
     if (c.dates.length <= 40) c.dates.forEach(function (d) { g += '<circle class="dot" cx="' + X(d) + '" cy="' + Y(c.cum[d]) + '" r="2.5"/>'; });
+    c.dates.forEach(function (d, i) { var x0 = i ? (X(c.dates[i - 1]) + X(d)) / 2 : ml, x1 = i < c.dates.length - 1 ? (X(d) + X(c.dates[i + 1])) / 2 : W - mr; g += '<g class="tipg" data-tip="' + dateJp(d) + '　累積 ' + sgn(c.cum[d]) + '（この日 ' + sgn(c.cum[d] - (i ? c.cum[c.dates[i - 1]] : 0)) + '）"><title>' + md(d) + ' 累積 ' + sgn(c.cum[d]) + '</title><rect class="tiphit" x="' + x0.toFixed(1) + '" y="' + mt + '" width="' + Math.max(1, x1 - x0).toFixed(1) + '" height="' + ph + '"/></g>'; });
     var ex = X(last), ey = Y(c.total);
     /* 目標のラベルと今の累積のラベルが重ならない置き方を選ぶ */
     var tLab = '目標 ' + yen(s.targetAmount), eLab = sgn(c.total), tw = tLab.length * 7.4 + 4, ew = eLab.length * 7.4 + 4;
@@ -1267,7 +1363,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     list.forEach(function (d, i) {
       var val = v.entries[d].pnl, x = ml + slot * i + (slot - bw) / 2, yy = Y(val);
       var top = val >= 0 ? yy : y0, hh = Math.max(1, Math.abs(yy - y0));
-      g += '<rect class="' + (val >= 0 ? 'bar-pos' : 'bar-neg') + '" x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="2"/>';
+      g += '<g class="tipg" data-tip="' + dateJp(d) + '　' + sgn(val) + '"><title>' + md(d) + ' ' + sgn(val) + '</title><rect class="tiphit" x="' + (ml + slot * i).toFixed(1) + '" y="' + mt + '" width="' + slot.toFixed(1) + '" height="' + ph + '"/><rect class="' + (val >= 0 ? 'bar-pos' : 'bar-neg') + '" x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="2"/></g>';
     });
     var idx = n >= 3 ? [0, Math.floor((n - 1) / 2), n - 1] : n === 2 ? [0, 1] : [0];
     idx.forEach(function (i, k) {
@@ -1285,6 +1381,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     if (state.corrupt) t.push('保存データの一部が読み取れませんでした。元のデータは、この端末内に別名で残してあります。自動バックアップやファイルから戻せます。');
     if (state.dbError) t.push('Claudeの保存先からデータを読み込めませんでした。通信を確認して、開き直してください。');
     if (state.fallback) t.push('Claudeの保存先に接続できなかったため、このブラウザ内の一時的な保存で表示しています。');
+    if (state.bkTooBig) t.push('データが大きいため、Claude上の自動バックアップを取れませんでした。設定の「ファイルに保存」で控えを残してください。');
     if (state.lastErr) t.push('問題が発生しました：' + state.lastErr + '（開き直すと直ることがあります）');
     w.hidden = !t.length; w.textContent = t.join('\n');
   }
@@ -1307,7 +1404,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     var biz = daysLeft < 0 ? 0 : Math.max(0, daysBetween(from, s.targetDate) + 1);
     var n = c.dates.length;
     return {
-      target: s.targetAmount, total: c.total, remaining: remaining, daysLeft: daysLeft, biz: biz, n: n,
+      fromLab: from === t ? '今日から' : '明日から', target: s.targetAmount, total: c.total, remaining: remaining, daysLeft: daysLeft, biz: biz, n: n,
       need: remaining > 0 && biz > 0 ? Math.ceil(remaining / biz) : null,
       avg: n ? c.total / n : null,
       pct: s.targetAmount > 0 ? Math.max(0, Math.min(100, c.total / s.targetAmount * 100)) : 0,
@@ -1319,14 +1416,19 @@ details.inner>summary{font:500 14px var(--font-ui)}
     var g = goal.apply(null, (function (x) { return [x.c, x.v]; })(gset(c, v)));
     var eyebrow = g.done ? '目標達成・今回の利益' : g.daysLeft < 0 ? '目標日を過ぎました・未達' : '目標利益まで残り';
     var big = g.done ? yb(g.total) + '<small class="ov">目標を ' + yen(-g.remaining) + ' 超過</small>' : yb(g.remaining);
-    var tf = state.settings.targetFrom, none = !c.dates.length;
+    var tf = state.settings.targetFrom, none = !c.dates.length, gs = gset(c, v), pw = { w: 0, l: 0 }, s = state.settings;
+    gs.c.dates.forEach(function (d) { var x = gs.v.entries[d].pnl; if (x > 0) pw.w++; else if (x < 0) pw.l++; });
     $('hero').innerHTML =
-      '<div class="eyebrow"><span>' + eyebrow + '</span><span class="num">今回の目標 ' + periodLab() + '</span></div>' +
+      '<div class="eyebrow"><span>' + eyebrow + '（全体）</span><span class="num">今回の目標 ' + periodLab() + ' <button type="button" class="linkbtn" id="hero-edit">変更</button></span></div>' +
       '<div class="big">' + big + '</div>' +
       '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + g.pct.toFixed(1) + '" aria-label="目標達成率"><i style="width:' + g.pct.toFixed(1) + '%"></i></div>' +
       '<dl class="kpis"><div><dt>達成率</dt><dd>' + g.pct.toFixed(1) + '%<small>目標 ' + yen(g.target) + '</small></dd></div>' +
-      '<div><dt>必要ペース</dt><dd>' + (g.need !== null ? yen(g.need) + '/日<small>残り' + g.biz + '日（土日祝を含む）</small>' : '—<small>' + (g.done ? '達成済み' : g.daysLeft < 0 ? '期間が終わりました' : '残り' + g.biz + '日') + '</small>') + '</dd></div>' +
+      '<div><dt>必要ペース</dt><dd>' + (g.need !== null ? yen(g.need) + '/日<small>残り' + g.biz + '日（' + g.fromLab + '・土日祝を含む）</small>' : '—<small>' + (g.done ? '達成済み' : g.daysLeft < 0 ? '期間が終わりました' : '残り' + g.biz + '日') + '</small>') + '</dd></div>' +
       '<div><dt>今回の収支</dt><dd class="' + cls(g.total) + '">' + sgn(g.total) + '<small>' + periodLab() + '</small></dd></div></dl>' +
+      '<dl class="kpis">' +
+        '<div><dt>平均損益</dt><dd class="' + (g.avg !== null ? cls(g.avg) : '') + '">' + (g.avg !== null ? sgn(g.avg) : '—') + '<small>記録した日の平均</small></dd></div>' +
+        '<div><dt>勝ち負け</dt><dd>' + pw.w + '勝' + pw.l + '敗<small>記録' + g.n + '日</small></dd></div>' +
+        '<div><dt>目標日</dt><dd>' + md(s.targetDate) + '<small>' + (g.daysLeft >= 0 ? '残り' + g.biz + '日（' + g.fromLab + '）' : (-g.daysLeft) + '日経過') + '</small></dd></div></dl>' +
       (none ? '<div class="proj">まだ記録がありません。画面下の「＋記録」から、最初の損益を入れてください。</div>' : '');
   }
 
@@ -1344,14 +1446,135 @@ details.inner>summary{font:500 14px var(--font-ui)}
       return '<div class="stat"><div class="lab">' + lab + '</div><div class="val ' + (val === null ? 'flat' : cls(val)) + '">' + (val === null ? '—' : sgn(val)) + '</div><div class="sub">' + sub + '</div></div>';
     };
     $('stats').innerHTML =
-      tile('今日', te ? te.pnl : null, md(t) + '（' + WD[dow(t)] + '）' + (te ? '・記録済み' : isBiz(t, state.settings.excludeHolidays) ? '・未記入' : '・休場日')) +
+      tile('今日', te ? te.pnl : null, md(t) + '（' + WD[dow(t)] + '）' + (te ? '・記録済み' : (state.settings.excludeHolidays ? isBizDay(t) : dow(t) % 6 !== 0) ? '・未記入' : '・休場日')) +
       tile('今週', wN ? wSum : null, md(wk) + '〜' + md(addDays(wk, 6)) + '・' + wN + '日') +
       tile('今月', mN ? mSum : null, (+mk.slice(5)) + '月・' + mN + '日') +
       tile('全期間の累積', c.total, win + '勝' + lose + '敗・' + c.dates.length + '日');
   }
 
-  /* グラフの区分（全体／株式のみ／Pのみ） */
-  var GCATS = [['all', '全体'], ['stock', '株式のみ'], ['p', 'Pのみ']];
+  /* 区分の絞り込み（ページ上部の1か所で、期間の損益・カレンダー・グラフ・記録すべてに効く。目標は全体で数える） */
+  var GCATS = [['all', '全体'], ['stock', '株式'], ['p', 'P'], ['other', 'その他']];
+  var catName = function (k) { return k === 'all' ? '' : PCAT[k] || ''; };
+  function fview(v) { var k = GCATS.some(function (x) { return x[0] === state.gcat; }) ? state.gcat : 'all'; return { demo: v.demo, entries: catEntries(v.entries, k) }; }
+  function renderPFilter() {
+    $('p-filter').innerHTML = '<div class="seg" role="group" aria-label="区分で絞り込む">' + GCATS.map(function (g) { return '<button type="button" data-gcat="' + g[0] + '" aria-pressed="' + (state.gcat === g[0]) + '" aria-selected="' + (state.gcat === g[0]) + '">' + g[1] + '</button>'; }).join('') + '</div>';
+  }
+
+  var lastNum = {};
+  function countUp(id, v, fmt) {
+    var el = $(id), from = lastNum[id]; lastNum[id] = v;
+    if (!el || reduced || from == null || from === v || document.hidden) return;
+    var t0 = 0, dur = 420;
+    el.innerHTML = fmt(from);
+    requestAnimationFrame(function step(t) {
+      if (!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      if (!document.body.contains(el)) return;
+      el.innerHTML = fmt(Math.round(from + (v - from) * e));
+      if (k < 1) requestAnimationFrame(step);
+    });
+  }
+  /* ---------- 期間の損益（日・週・月・年・全期間）：前の期間・前年との比較と、直近12期間の棒 ---------- */
+  var PERS = [['day', '日'], ['week', '週'], ['month', '月'], ['year', '年'], ['all', '全期間']], PREV = { day: '前日', week: '先週', month: '先月', year: '前年' };
+  function perOf(per, at) {
+    if (per === 'day') return { from: at, to: at, lab: md(at) + '（' + WD[dow(at)] + '）' };
+    if (per === 'week') { var w = mondayOf(at); return { from: w, to: addDays(w, 6), lab: md(w) + '〜' + md(addDays(w, 6)) }; }
+    if (per === 'year') { var y = at.slice(0, 4); return { from: y + '-01-01', to: y + '-12-31', lab: y + '年' }; }
+    if (per === 'all') return { from: '0000-01-01', to: '9999-12-31', lab: '全期間' };
+    var m = at.slice(0, 7); return { from: m + '-01', to: endOfMonth(m), lab: m.slice(0, 4) + '年' + (+m.slice(5)) + '月' };
+  }
+  function shiftAt(per, at, n) {
+    if (per === 'day') return addDays(at, n);
+    if (per === 'week') return addDays(mondayOf(at), 7 * n);
+    if (per === 'year') return (+at.slice(0, 4) + n) + '-01-01';
+    return addMonths(at.slice(0, 7), n) + '-01';
+  }
+  function sumRange(E, from, to) {
+    var s = { sum: 0, n: 0, w: 0, l: 0, cat: {} };
+    Object.keys(E).forEach(function (d) {
+      if (d < from || d > to) return;
+      var p = E[d].pnl; s.sum += p; s.n++; if (p > 0) s.w++; else if (p < 0) s.l++;
+      itemsOf(E[d]).forEach(function (it) { var k = PCAT[it.cat] ? it.cat : ''; s.cat[k] = (s.cat[k] || 0) + it.pnl; });
+    });
+    return s;
+  }
+  function renderPSum(fv) {
+    var el = $('p-sum'), E = fv.entries, t = todayStr(), per = state.per, at = state.pAt || t;
+    var P = perOf(per, at), cur = sumRange(E, P.from, P.to), live = t >= P.from && t <= P.to, cl = catName(state.gcat);
+    var sg = function (n) { return '<span class="' + cls(n) + '">' + (n > 0 ? '+' : n < 0 ? '−' : '') + yb(n) + '</span>'; };
+    var rate = cur.w + cur.l ? Math.round(cur.w / (cur.w + cur.l) * 100) : null;
+    var h = '<div class="perrow"><div class="perseg" role="tablist" aria-label="集計の単位">' + PERS.map(function (p) { return '<button type="button" role="tab" data-per="' + p[0] + '" aria-selected="' + (per === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div></div>';
+    h += '<div class="pnav">' + (per === 'all' ? '<span class="plab">全期間</span>' :
+      '<button type="button" data-pshift="-1" aria-label="前の' + PERS.filter(function (p) { return p[0] === per; })[0][1] + '">' + IC.left + '</button><span class="plab">' + P.lab + '</span><button type="button" data-pshift="1" aria-label="次の期間"' + (P.to >= t ? ' disabled' : '') + '>' + IC.right + '</button>' + (live ? '' : '<button type="button" class="tdy" data-pshift="0">今日に戻る</button>')) + '</div>';
+    h += '<div class="big num" id="p-big">' + sg(cur.sum) + '</div>';
+    if (per === 'day') h += '<p class="psub">' + (cl ? cl + 'の損益・' : '') + (cur.n ? (cur.sum > 0 ? '勝ち' : cur.sum < 0 ? '負け' : '±0') : '記録はまだありません') + (live ? '・今日' : '') + '</p>';
+    else h += '<p class="psub">' + (cl ? cl + 'の損益・' : '') + (cur.n ? cur.n + '日記録・' + cur.w + '勝' + cur.l + '敗' + (rate !== null ? '・勝率' + rate + '%' : '') : '記録はまだありません') + (live && per !== 'all' ? '・進行中' : '') + '</p>';
+    if (per !== 'all') {
+      var PP = perOf(per, shiftAt(per, at, -1)), off = daysBetween(P.from, t);
+      var ppTo = live ? (addDays(PP.from, off) < PP.to ? addDays(PP.from, off) : PP.to) : PP.to;
+      var same = sumRange(E, PP.from, ppTo), all = sumRange(E, PP.from, PP.to);
+      var diff = function (a, b) { return '<small>差 <b class="' + cls(a - b) + '">' + sgn(a - b) + '</b></small>'; };
+      var k = per === 'day' ? [['前日', all, true], ['先週の同じ曜日', sumRange(E, addDays(at, -7), addDays(at, -7)), true]] : [[PREV[per] + (live ? '（同じ日まで）' : ''), same, true]];
+      if (live && per !== 'day') k.push([PREV[per] + 'の合計', all, false]);
+      if (per === 'month') {
+        var Y = perOf('month', (+at.slice(0, 4) - 1) + at.slice(4, 7) + '-01'), yTo = live ? (addDays(Y.from, off) < Y.to ? addDays(Y.from, off) : Y.to) : Y.to;
+        k.push(['前年同月' + (live ? '（同じ日まで）' : ''), sumRange(E, Y.from, yTo), true]);
+      }
+      h += '<dl class="kpis' + (k.length === 2 ? ' k2' : '') + '">' + k.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd class="' + (x[1].n ? cls(x[1].sum) : 'flat') + '">' + (x[1].n ? sgn(x[1].sum) : '—') + (x[1].n && x[2] ? diff(cur.sum, x[1].sum) : '<small>' + x[1].n + '日記録</small>') + '</dd></div>'; }).join('') + '</dl>';
+    } else if (cur.n) {
+      h += '<dl class="kpis k2"><div><dt>1日あたり</dt><dd class="' + cls(cur.sum) + '">' + sgn(Math.round(cur.sum / cur.n)) + '<small>記録した日の平均</small></dd></div><div><dt>最初の記録</dt><dd>' + Object.keys(E).sort()[0].replace(/-/g, '/') + '<small>' + cur.n + '日分</small></dd></div></dl>';
+    }
+    h += pBars(per, at, E, el);
+    if (state.gcat === 'all' && cur.n) {
+      var ks = ['stock', 'p', 'other', ''].filter(function (x) { return x in cur.cat; }), mx = Math.max.apply(null, ks.map(function (x) { return Math.abs(cur.cat[x]); }).concat([1]));
+      h += '<div class="pcat" aria-label="区分ごとの損益">' + ks.map(function (x) {
+        var n = cur.cat[x], w = Math.max(2, Math.round(Math.abs(n) / mx * 100));
+        return (x ? '<button type="button" data-gcat="' + x + '" aria-label="' + PCAT[x] + 'だけを表示（' + sgn(n) + '）">' : '<button type="button" disabled>') + '<span>' + (PCAT[x] || '区分なし') + '</span><span class="pcbar"><i class="' + cls(n) + '" style="width:' + w + '%"></i></span><b class="' + cls(n) + '">' + sgn(n) + '</b></button>';
+      }).join('') + '</div>';
+    }
+    el.innerHTML = h;
+    countUp('p-big', cur.sum, sg);
+  }
+  /* 直近12期間の棒（日なら14日、月なら12か月、週なら12週、年なら1〜12月、全期間なら年ごと）。棒をタップするとその期間を開く */
+  function pBars(per, at, E, el) {
+    var list = [], t = todayStr(), i;
+    if (per === 'all') {
+      var ys = Object.keys(E).sort(), y0 = ys.length ? +ys[0].slice(0, 4) : +t.slice(0, 4), y1 = +t.slice(0, 4);
+      for (i = Math.max(y0, y1 - 11); i <= y1; i++) list.push({ per: 'year', at: i + '-01-01', s: String(i) });
+    } else if (per === 'year') {
+      for (i = 1; i <= 12; i++) list.push({ per: 'month', at: at.slice(0, 4) + '-' + String(i).padStart(2, '0') + '-01', s: i + '月' });
+    } else {
+      for (i = per === 'day' ? 13 : 11; i >= 0; i--) { var a = shiftAt(per, at, -i); list.push({ per: per, at: a, s: per === 'day' ? md(a) : per === 'week' ? md(mondayOf(a)) : (+a.slice(5, 7)) + '月', sel: i === 0 }); }
+    }
+    list.forEach(function (b) { var r = perOf(b.per, b.at); b.v = sumRange(E, r.from, r.to).sum; b.future = r.from > t; b.lab = r.lab; });
+    if (!list.some(function (b) { return b.v; })) return '';
+    var W = Math.max(260, Math.floor((el.clientWidth || 360) - 40)), H = 132, mt = 20, mb = 22, ph = H - mt - mb, n = list.length, slot = W / n, bw = Math.min(24, slot * 0.62);
+    var lo = Math.min.apply(null, [0].concat(list.map(function (b) { return b.v; }))), hi = Math.max.apply(null, [0].concat(list.map(function (b) { return b.v; })));
+    if (hi === lo) hi = lo + 1;
+    var Y = function (v) { return mt + (hi - v) / (hi - lo) * ph; }, y0z = Y(0), every = slot < 34 ? 2 : 1, g = '';
+    g += '<line class="zero" x1="0" x2="' + W + '" y1="' + y0z.toFixed(1) + '" y2="' + y0z.toFixed(1) + '"/>';
+    list.forEach(function (b, k) {
+      var x = slot * k + (slot - bw) / 2, yy = Y(b.v), top = Math.min(yy, y0z), hh = Math.max(b.v ? 2 : 0, Math.abs(yy - y0z)), cx = slot * k + slot / 2;
+      var showLab = b.sel || (n - 1 - k) % every === 0;
+      g += '<g class="pb' + (b.sel ? ' sel' : '') + '" role="button" tabindex="0" data-pgo="' + b.per + '|' + b.at + '" aria-label="' + b.lab + ' ' + sgn(b.v) + '">' +
+        '<rect class="hit" x="' + (slot * k + 1).toFixed(1) + '" y="0" width="' + (slot - 2).toFixed(1) + '" height="' + H + '" rx="6"/>' +
+        (b.future ? '' : '<rect class="v ' + (b.v >= 0 ? 'pos' : 'neg') + '" x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="2"/>') +
+        (showLab ? '<text x="' + cx.toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + b.s + '</text>' : '') +
+        (b.sel ? '<line class="sel-u" x1="' + (cx - 8).toFixed(1) + '" x2="' + (cx + 8).toFixed(1) + '" y1="' + (H - mb + 4) + '" y2="' + (H - mb + 4) + '"/>' : '') + '</g>';
+    });
+    return '<div class="pbars"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-label="' + (per === 'all' ? '年ごと' : per === 'year' ? '月ごと' : (per === 'day' ? '直近14日' : '直近12' + (per === 'week' ? '週' : 'か月'))) + 'の損益の棒グラフ。棒を押すとその期間を表示します">' + g + '</svg></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-per],[data-pshift],[data-pgo]'); if (!b) return;
+    var t = todayStr();
+    if (b.dataset.per) { if (b.dataset.per === 'day' && state.per !== 'day' && state.per !== 'all' && state.pAt) { var pe = perOf(state.per, state.pAt).to; state.pAt = pe < t ? pe : t; } else if (state.per === 'week' && state.pAt) { var we = addDays(mondayOf(state.pAt), 6); state.pAt = we < t ? we : t; } state.per = b.dataset.per; try { localStorage.setItem('pnl-notebook-per', state.per); } catch (er) {} }
+    else if (b.dataset.pshift != null) state.pAt = b.dataset.pshift === '0' ? t : shiftAt(state.per, state.pAt || t, +b.dataset.pshift);
+    else { var p = b.dataset.pgo.split('|'); state.per = p[0]; state.pAt = p[1]; }
+    if (state.pAt > t) state.pAt = t;
+    if (state.per === 'month' && state.pAt) { state.pcM = state.pAt.slice(0, 7); state.pcSel = ''; }
+    render();
+  });
+  document.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('[data-pgo]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
   function catEntries(entries, cat) {
     if (cat === 'all') return entries;
     var o = {};
@@ -1361,13 +1584,16 @@ details.inner>summary{font:500 14px var(--font-ui)}
     });
     return o;
   }
-  function gcatSeg() {
-    return '<div class="seg gcat" role="group" aria-label="グラフの区分">' + GCATS.map(function (g) { return '<button type="button" data-gcat="' + g[0] + '" aria-pressed="' + (state.gcat === g[0]) + '" aria-selected="' + (state.gcat === g[0]) + '">' + g[1] + '</button>'; }).join('') + '</div>';
-  }
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest && e.target.closest('.tipg'); if (!g) return;
+    var box = g.closest('.chartbox'), tip = box && box.querySelector('.ctip'); if (!tip) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.tipg.on'), function (x) { x.classList.remove('on'); });
+    g.classList.add('on'); tip.textContent = g.getAttribute('data-tip'); tip.classList.add('on');
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-gcat]'); if (!b) return;
     state.gcat = b.dataset.gcat; try { localStorage.setItem('pnl-notebook-gcat', state.gcat); } catch (er) {}
-    renderCharts();
+    render();
   });
   var lastW = 0;
   function renderCharts(c, v) {
@@ -1375,24 +1601,17 @@ details.inner>summary{font:500 14px var(--font-ui)}
     if (!c) { var v2 = view(); c = compute(v2.entries); v = v2; }
     var w = Math.max(260, Math.floor(el.clientWidth - 48)) || 560;
     lastW = w;
-    var gs = gset(c, v), g = goal(gs.c, gs.v), s = state.settings;
-    var gc = GCATS.some(function (x) { return x[0] === state.gcat; }) ? state.gcat : 'all', glab = gc === 'all' ? '' : '（' + (gc === 'p' ? 'P' : '株式') + 'のみ）';
+    var gs = gset(c, v), s = state.settings;
+    var gc = GCATS.some(function (x) { return x[0] === state.gcat; }) ? state.gcat : 'all', glab = gc === 'all' ? '' : '（' + catName(gc) + 'のみ）';
     var ge = catEntries(gs.v.entries, gc), gcc = compute(ge);
     var de = ge, dc = gcc; /* 日々の損益も、今回の目標期間で表示する */
-    var pw = { w: 0, l: 0 }; gs.c.dates.forEach(function (d) { var x = gs.v.entries[d].pnl; if (x > 0) pw.w++; else if (x < 0) pw.l++; });
     el.innerHTML =
-      '<div class="cfhead"><h2>' + foldBtn('pace', 'ペース') + '</h2><span class="sub">今回の目標 ' + periodLab() + '</span></div>' +
-      '<dl class="pace-meta">' +
-        '<div><dt>平均損益</dt><dd class="' + (g.avg !== null ? cls(g.avg) : '') + '">' + (g.avg !== null ? sgn(g.avg) : '—') + '<small>記録した日の平均</small></dd></div>' +
-        '<div><dt>勝ち負け</dt><dd>' + pw.w + '勝' + pw.l + '敗<small>記録' + g.n + '日</small></dd></div>' +
-        '<div><dt>目標日</dt><dd>' + md(s.targetDate) + '<small>' + (g.daysLeft >= 0 ? 'あと' + g.daysLeft + '日' : (-g.daysLeft) + '日経過') + '</small></dd></div>' +
-      '</dl>' +
-      '<div class="charthead"><h2>累積損益と目標ペース</h2></div>' + gcatSeg() +
+      '<div class="cfhead"><h2>' + foldBtn('pace', '累積損益と目標ペース') + '</h2><span class="sub">' + periodLab() + '</span></div>' +
       '<div class="legend"><span><i class="sw"></i>累積損益' + glab + '</span><span><i class="sw dash"></i>目標ペース（全体の目標）</span></div>' +
-      '<div class="chartbox">' + (gcc.dates.length ? chartCum(gcc, w) : '<p class="empty">' + (gc !== 'all' ? (s.targetFrom ? md(s.targetFrom) + ' 以降の' : '') + (gc === 'p' ? 'P' : '株式') + 'の記録がまだありません。' : periodLab() + ' の記録はまだありません。') + '</p>') + '</div>';
+      '<div class="chartbox">' + (gcc.dates.length ? chartCum(gcc, w) + '<p class="ctip" aria-live="polite">グラフを押すと、その日の金額を表示します</p>' : '<p class="empty">' + (gc !== 'all' ? (s.targetFrom ? md(s.targetFrom) + ' 以降の' : '') + catName(gc) + 'の記録がまだありません。' : periodLab() + ' の記録はまだありません。') + '</p>') + '</div>';
     $('chart-daily').innerHTML =
-      '<div class="cfhead"><h2>' + foldBtn('daily', '日々の損益' + glab) + '</h2><span class="sub">' + periodLab() + (dc.dates.length > 30 ? '・直近30日' : '') + '</span></div>' + gcatSeg() +
-      '<div class="chartbox">' + (dc.dates.length ? chartDaily(dc, { entries: de }, w) : '<p class="empty">' + periodLab() + ' の' + (gc === 'all' ? '' : gc === 'p' ? 'P の' : '株式の') + '記録はまだありません。</p>') + '</div>';
+      '<div class="cfhead"><h2>' + foldBtn('daily', '日々の損益' + glab) + '</h2><span class="sub">' + periodLab() + (dc.dates.length > 30 ? '・直近30日' : '') + '</span></div>' +
+      '<div class="chartbox">' + (dc.dates.length ? chartDaily(dc, { entries: de }, w) + '<p class="ctip" aria-live="polite">棒を押すと、その日の金額を表示します</p>' : '<p class="empty">' + periodLab() + ' の' + (gc === 'all' ? '' : catName(gc) + 'の') + '記録はまだありません。</p>') + '</div>';
     $('pace').classList.toggle('collapsed', !!state.fold.pace); $('chart-daily').classList.toggle('collapsed', !!state.fold.daily);
   }
 
@@ -1416,7 +1635,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     var el = $('p-cal'); if (!el) return;
     var cm = curMonth(), m = state.pcM || cm, first = m + '-01', last = endOfMonth(m), t = todayStr();
     var cmp = function (n) { var a = Math.abs(Math.round(n)), x = a >= 10000 ? (Math.floor(a / 1000) / 10) + '万' : nf.format(a); return (n < 0 ? '−' : n > 0 ? '+' : '') + x; };
-    var pc = state.pcCat || 'all', src = catEntries(v.entries, pc), cLab = pc === 'p' ? 'P' : pc === 'stock' ? '株式' : '';
+    var src = fview(v).entries, cLab = catName(state.gcat);
     var tot = 0, w = 0, l = 0, n = 0, cells = '';
     for (var k = 0; k < dow(first); k++) cells += '<div class="cal-d cal-x"></div>';
     for (var d = first; d <= last; d = addDays(d, 1)) {
@@ -1434,15 +1653,13 @@ details.inner>summary{font:500 14px var(--font-ui)}
     var mLab = m.slice(0, 4) + '年' + (+m.slice(5)) + '月';
     el.innerHTML = '<div class="cfhead"><h2>' + foldBtn('pcal', '損益カレンダー') + '</h2></div>' +
       '<div class="mnav pcnav"><button type="button" class="tdy" data-pcm="0"' + (m === cm ? ' disabled' : '') + '>今月</button><button type="button" data-pcm="-1" aria-label="前の月">' + IC.left + '</button><span class="mlab">' + mLab + '</span><button type="button" data-pcm="1" aria-label="次の月">' + IC.right + '</button></div>' +
-      '<div class="seg gcat" role="group" aria-label="カレンダーの区分">' + GCATS.map(function (g) { return '<button type="button" data-pccat="' + g[0] + '" aria-pressed="' + (pc === g[0]) + '" aria-selected="' + (pc === g[0]) + '">' + g[1] + '</button>'; }).join('') + '</div>' +
       '<dl class="cal-sum"><div><dt>' + (+m.slice(5)) + '月の損益' + (cLab ? '（' + cLab + '）' : '') + '</dt><dd class="' + cls(tot) + '">' + (n ? sgn(tot) : '—') + '</dd></div><div><dt>勝ち負け</dt><dd>' + w + '勝' + l + '敗<small class="muted"> 記録' + n + '日</small></dd></div></dl>' +
       '<div class="cal" role="grid" aria-label="' + mLab + 'の損益カレンダー"><div class="cal-h">' + WD.map(function (x, i) { return '<span class="' + (i === 0 ? 'sun' : i === 6 ? 'sat' : '') + '">' + x + '</span>'; }).join('') + '</div><div class="cal-g">' + cells + '</div></div>' +
       detail + '<p class="cal-note">1万円以上は「万」で表示します。日付をタップすると、その日の内訳を表示します。</p>';
     el.classList.toggle('collapsed', !!state.fold.pcal);
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-pcm],[data-pcday],[data-pcadd],[data-pccat]'); if (!b) return;
-    if (b.dataset.pccat) { state.pcCat = b.dataset.pccat; renderPCal(view()); return; }
+    var b = e.target.closest && e.target.closest('[data-pcm],[data-pcday],[data-pcadd]'); if (!b) return;
     if (b.dataset.pcm != null) { var cm = curMonth(), m = state.pcM || cm; state.pcM = b.dataset.pcm === '0' ? cm : addMonths(m, +b.dataset.pcm); state.pcSel = ''; renderPCal(view()); }
     else if (b.dataset.pcday) { state.pcSel = state.pcSel === b.dataset.pcday ? '' : b.dataset.pcday; renderPCal(view()); }
     else if (b.dataset.pcadd) { var dd = b.dataset.pcadd; rsOpen(); rsPick(state.rsLast && PCAT[state.rsLast] ? state.rsLast : 'stock'); $('f-date').value = dd; updateFormButtons(); }
@@ -1513,9 +1730,47 @@ details.inner>summary{font:500 14px var(--font-ui)}
       return '<button type="button" role="tab" data-tab="' + x[0] + '" aria-selected="' + (state.tab === x[0]) + '">' + x[1] + '</button>';
     }).join('');
     if (!c.dates.length) body = '<p class="empty">まだ記録がありません。画面下の「＋記録」から入れた損益が、ここに日ごとに並びます。</p>';
-    $('history').innerHTML = '<div class="cfhead"><h2>' + foldBtn('hist', '記録') + '</h2></div><div class="histhead"><div class="seg" role="tablist" aria-label="集計単位">' + tabs + '</div></div>' + sumline + '<div class="table">' + body + '</div>';
+    var hq = state.hq, act = !!(hq.q || hq.from || hq.to || hq.min);
+    var res = act ? searchHtml(v) : sumline + '<div class="table">' + body + '</div>';
+    /* 検索欄に入力中は、結果だけを描き直す（入力欄のフォーカスを保つ） */
+    if ($('h-search') && $('h-search').contains(document.activeElement)) { $('h-res').innerHTML = res; return; }
+    var srch = '<details class="hsearch" id="h-search"' + (act || state.hOpen ? ' open' : '') + '><summary>検索・絞り込み' + (act ? '<small>（絞り込み中）</small>' : '') + '</summary>' +
+      '<div class="hs-grid"><div class="field hs-q"><label for="h-q">メモ・区分</label><input id="h-q" type="search" autocomplete="off" placeholder="例：トヨタ、P" value="' + esc(hq.q) + '"></div>' +
+      '<div class="field"><label for="h-from">いつから</label><input id="h-from" type="date" value="' + esc(hq.from) + '"></div>' +
+      '<div class="field"><label for="h-to">いつまで</label><input id="h-to" type="date" value="' + esc(hq.to) + '"></div>' +
+      '<div class="field"><label for="h-min">金額（以上・損益とも）</label><input id="h-min" type="text" inputmode="numeric" autocomplete="off" placeholder="例：10,000" value="' + esc(hq.min) + '"></div></div>' +
+      (act ? '<button type="button" class="btn ghost" data-hclear>絞り込みをやめる</button>' : '') + '</details>';
+    $('history').innerHTML = '<div class="cfhead"><h2>' + foldBtn('hist', '記録') + '</h2></div><div class="histhead"><div class="seg" role="tablist" aria-label="集計単位">' + tabs + '</div></div>' + srch + '<div id="h-res">' + res + '</div>';
     $('history').classList.toggle('collapsed', !!state.fold.hist);
   }
+
+  /* 記録の検索：メモ・区分の文字、期間、金額の大きさで1件ずつ絞り込む（上部の区分の絞り込みにも従う） */
+  function searchHtml(v) {
+    var hq = state.hq, q = hq.q.trim().toLowerCase(), mn = hq.min ? parseAmount(hq.min).value : 0, out = [], sum = 0;
+    if (isNaN(mn)) mn = 0;
+    Object.keys(v.entries).sort().reverse().forEach(function (d) {
+      if ((hq.from && d < hq.from) || (hq.to && d > hq.to)) return;
+      itemsOf(v.entries[d]).forEach(function (it) {
+        if (Math.abs(it.pnl) < mn) return;
+        if (q && ((it.memo || '') + ' ' + (PCAT[it.cat] || '区分なし')).toLowerCase().indexOf(q) < 0) return;
+        out.push({ d: d, it: it }); sum += it.pnl;
+      });
+    });
+    var w = out.filter(function (x) { return x.it.pnl > 0; }).length, l = out.filter(function (x) { return x.it.pnl < 0; }).length;
+    return '<dl class="sumline"><div><dt>見つかった件数</dt><dd>' + out.length + '件</dd></div><div><dt>合計</dt><dd class="' + cls(sum) + '">' + sgn(sum) + '</dd></div><div><dt>プラス／マイナス</dt><dd>' + w + '／' + l + '件</dd></div></dl>' +
+      (out.length ? '<div class="table">' + out.slice(0, 200).map(function (x) {
+        return '<div class="row r5"><div class="d">' + md(x.d) + '<small>' + x.d.slice(0, 4) + '年・' + WD[dow(x.d)] + '</small></div><div class="d">' + esc(PCAT[x.it.cat] || '区分なし') + (x.it.memo ? '<small>' + esc(x.it.memo) + '</small>' : '') + '</div><div class="n ' + cls(x.it.pnl) + '">' + sgn(x.it.pnl) + '</div><span class="acts"><button type="button" class="lnk" data-edit="' + esc(x.d + '|' + x.it.id) + '">編集</button></span></div>';
+      }).join('') + '</div>' + (out.length > 200 ? '<p class="foot">新しい順に200件まで表示しています。条件をしぼってください。</p>' : '') : '<p class="empty">条件に合う記録はありません。</p>');
+  }
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !/^h-(q|from|to|min)$/.test(t.id)) return;
+    state.hq[t.id.slice(2)] = t.value; var v = fview(view()); renderHistory(compute(v.entries), v);
+  });
+  document.addEventListener('click', function (e) {
+    if (!(e.target.closest && e.target.closest('[data-hclear]'))) return;
+    state.hq = { q: '', from: '', to: '', min: '' }; state.hOpen = true; render();
+  });
+  document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'h-search') state.hOpen = e.target.open; }, true);
 
   /* ---------- cash flow (daily) ---------- */
   var uid = function () { return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
@@ -1575,7 +1830,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
   /* まだ来ていない最初の回の月（今日の回は「まだ来ていない」に含める） */
   function nextOccM(r) {
     var t = todayStr(), m = addMonths(curMonth(), -1);
-    for (var i = 0; i < 40; i++, m = addMonths(m, 1)) { if (r.from && m < r.from) continue; if (occDate(r, m) >= t) return m; }
+    for (var i = 0; i < 40; i++, m = addMonths(m, 1)) { if (r.from && m < r.from) continue; if (r.to && m > r.to) break; if (occDate(r, m) >= t) return m; }
     return addMonths(curMonth(), 1);
   }
   /* 月 start より前に、資金繰り表に入った回があるか */
@@ -1585,21 +1840,28 @@ details.inner>summary{font:500 14px var(--font-ui)}
   }
   function occLabel(r, m) { var d = occDate(r, m); return (+d.slice(5, 7)) + '月' + (+d.slice(8)) + '日'; }
   function recHits(r, d) { return !!hitM(r, d, recMode(r, false)); }
-  function repayStep(L, bal, m, days) {
-    var interest = L.ints && L.ints[m] != null ? L.ints[m] : Math.floor(bal * (L.rate || 0) / 100 / 365 * Math.max(0, days || 0));
+  /* 利息を数え始める日：最初の返済月が資金繰りの開始より後なら、その前月の返済日から（開始日から数えると初回の利息が多くなりすぎる） */
+  function accStart(L, start) {
+    if (!L.from || L.from <= start.slice(0, 7)) return start;
+    var d = adjDay(nomDate(L, addMonths(L.from, -1)), 'next');
+    return d > start ? d : start;
+  }
+  /* acc：追加借入の前の残高で、借入日までにたまった利息（借入後の残高で日割りし直さない） */
+  function repayStep(L, bal, m, days, acc) {
+    var interest = L.ints && L.ints[m] != null ? L.ints[m] : Math.floor(bal * (L.rate || 0) / 100 / 365 * Math.max(0, days || 0)) + (acc || 0);
     var po = L.pays && L.pays[m] != null ? L.pays[m] : null;
     if (L.excl) { var pr = Math.min(po != null ? Math.max(0, po - interest) : L.payment, bal); return { pay: pr + interest, interest: interest, principal: pr }; }
     var pay = Math.min(po != null ? po : L.payment, bal + interest);
     return { pay: pay, interest: interest, principal: pay - interest };
   }
   function loanSchedule(L, start) {
-    var bal = L.balance, m = start.slice(0, 7), rows = [], xi = 0, last = start;
+    var bal = L.balance, m = start.slice(0, 7), rows = [], xi = 0, last = accStart(L, start), acc = 0;
     var ex = (L.extras || []).filter(function (x) { return x.date >= start; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     if (L.from && L.from > m) m = L.from;
     function flush(upto) {
       while (xi < ex.length && ex[xi].date <= upto) {
-        if (ex[xi].borrow) { bal += ex[xi].amount; rows.push({ d: ex[xi].date, m: ex[xi].date.slice(0, 7), x: true, b: true, id: ex[xi].id, pay: ex[xi].amount, interest: 0, principal: 0, bal: bal, ov: false }); xi++; continue; }
-        if (!(L.payment > 0) || bal > 0) { var xi0 = Math.min(ex[xi].interest || 0, ex[xi].amount), a = !(L.payment > 0) ? ex[xi].amount - xi0 : Math.min(ex[xi].amount - xi0, bal); bal -= a; last = ex[xi].date; rows.push({ d: ex[xi].date, m: ex[xi].date.slice(0, 7), x: true, id: ex[xi].id, pay: a + xi0, interest: xi0, principal: a, bal: bal, ov: false }); }
+        if (ex[xi].borrow) { if (ex[xi].date > last) { acc += Math.floor(bal * (L.rate || 0) / 100 / 365 * daysBetween(last, ex[xi].date)); last = ex[xi].date; } bal += ex[xi].amount; rows.push({ d: ex[xi].date, m: ex[xi].date.slice(0, 7), x: true, b: true, id: ex[xi].id, pay: ex[xi].amount, interest: 0, principal: 0, bal: bal, ov: false }); xi++; continue; }
+        if (!(L.payment > 0) || bal > 0) { var xi0 = Math.min(ex[xi].interest || 0, ex[xi].amount), a = !(L.payment > 0) ? ex[xi].amount - xi0 : Math.min(ex[xi].amount - xi0, bal); bal -= a; last = ex[xi].date; acc = 0; rows.push({ d: ex[xi].date, m: ex[xi].date.slice(0, 7), x: true, id: ex[xi].id, pay: a + xi0, interest: xi0, principal: a, bal: bal, ov: false }); }
         xi++;
       }
     }
@@ -1609,9 +1871,10 @@ details.inner>summary{font:500 14px var(--font-ui)}
       if (d < start) continue;
       flush(d);
       if (bal <= 0) break;
-      var dd0 = daysBetween(last, d), auto0 = Math.floor(bal * (L.rate || 0) / 100 / 365 * Math.max(0, dd0));
-      var s = repayStep(L, bal, m, dd0); last = d;
-      var s0 = L.pays && L.pays[m] != null ? repayStep(Object.assign({}, L, { pays: null }), bal, m, dd0) : s;
+      var dd0 = daysBetween(last, d), auto0 = Math.floor(bal * (L.rate || 0) / 100 / 365 * Math.max(0, dd0)) + acc;
+      var s = repayStep(L, bal, m, dd0, acc); last = d;
+      var s0 = L.pays && L.pays[m] != null ? repayStep(Object.assign({}, L, { pays: null }), bal, m, dd0, acc) : s;
+      acc = 0;
       if (s.principal <= 0 && !(L.ints && L.ints[m] != null) && !(L.pays && L.pays[m] != null)) break;
       bal = Math.max(0, bal - s.principal);
       rows.push({ d: d, m: m, pay: s.pay, interest: s.interest, principal: s.principal, bal: bal, ov: !!(L.ints && L.ints[m] != null && L.ints[m] !== auto0), pov: s.pay !== s0.pay, dov: !!(L.dov && L.dov[m]) });
@@ -1643,8 +1906,8 @@ details.inner>summary{font:500 14px var(--font-ui)}
     if (endOfMonth(wTo) > horizon) horizon = endOfMonth(wTo);
     if (mEnd > horizon) horizon = mEnd;
     if (horizon < start) horizon = start;
-    var days = {}, bal = src.opening || 0, loanBal = {}, loanTotal = 0, loanLast = {};
-    src.loans.forEach(function (L) { loanBal[L.id] = L.balance; loanTotal += L.balance; loanLast[L.id] = start; });
+    var days = {}, bal = src.opening || 0, loanBal = {}, loanTotal = 0, loanLast = {}, loanAcc = {};
+    src.loans.forEach(function (L) { loanBal[L.id] = L.balance; loanTotal += L.balance; loanLast[L.id] = accStart(L, start); loanAcc[L.id] = 0; });
     for (var d = start; d <= horizon; d = addDays(d, 1)) {
       var f = { pnl: E[d] ? E[d].pnl : 0, sal: 0, oin: 0, oout: 0, rak: 0, amz: 0, repay: 0, brw: 0, inc: 0, exp: 0 }, notes = [], lines = [], loanOpen = loanTotal;
       if (E[d]) lines.push({ k: 'pnl', label: '損益', amt: E[d].pnl });
@@ -1653,11 +1916,12 @@ details.inner>summary{font:500 14px var(--font-ui)}
       src.loans.forEach(function (L) {
         (L.extras || []).forEach(function (x) {
           if (x.date === d && x.borrow) {
+            if (d > loanLast[L.id]) { loanAcc[L.id] += Math.floor(loanBal[L.id] * (L.rate || 0) / 100 / 365 * daysBetween(loanLast[L.id], d)); loanLast[L.id] = d; }
             loanBal[L.id] += x.amount; f.brw += x.amount; notes.push(L.name + 'から借入');
             lines.push({ k: 'xbrw', id: x.id, label: L.name + 'から借入', amt: x.amount, remain: loanBal[L.id], out: false });
             return;
           }
-          if (x.date === d) loanLast[L.id] = d;
+          if (x.date === d) { loanLast[L.id] = d; loanAcc[L.id] = 0; }
           var flex = !(L.payment > 0); /* 定期返済のない口座（共同口座など）は、残高を超えて入れる（貸し）こともできる */
           if (x.date === d && (flex || loanBal[L.id] > 0)) {
             var xi0 = Math.min(x.interest || 0, x.amount), a = flex ? x.amount - xi0 : Math.min(x.amount - xi0, loanBal[L.id]);
@@ -1667,7 +1931,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
         });
         var lm = L.payment > 0 ? hitM(L, d, 'next') : '';
         if (loanBal[L.id] > 0 && L.payment > 0 && lm) {
-          var s = repayStep(L, loanBal[L.id], lm, daysBetween(loanLast[L.id], d)); loanLast[L.id] = d;
+          var s = repayStep(L, loanBal[L.id], lm, daysBetween(loanLast[L.id], d), loanAcc[L.id]); loanLast[L.id] = d; loanAcc[L.id] = 0;
           loanBal[L.id] = Math.max(0, loanBal[L.id] - s.principal);
           if (!loanVia(L)) f.repay += s.pay;
           notes.push(L.name + '返済' + (L.rate ? '（元本' + nf.format(s.principal) + '・利息' + nf.format(s.interest) + '）' : ''));
@@ -1711,9 +1975,18 @@ details.inner>summary{font:500 14px var(--font-ui)}
       if (!short && cl < 0) short = { d: d, c: cl };
     }
     var bl = function (n) { return (n < 0 ? '−' : '') + yen(n); };
+    var smE = cf.selM, pastM = endOfMonth(smE) < today, mNet = 0;
+    for (d = (smE + '-01' < cf.start ? cf.start : smE + '-01'); d <= endOfMonth(smE); d = addDays(d, 1)) mNet += days[d].net;
     var heroHtml =
-      (!cf.demo && !state.cash.saved ? '<div class="proj" style="margin-top:0">開始残高が未設定のため、0円から計算しています。</div>' : '');
-    $('c-hero').innerHTML = heroHtml; $('c-hero').hidden = !heroHtml;
+      '<div class="eyebrow"><span>' + (+smE.slice(5)) + '月末の残高' + (pastM ? '' : 'の見込み') + '</span><span class="num">' + smE.slice(0, 4) + '年</span></div>' +
+      '<div class="big num ' + (endDay.close < 0 ? 'neg' : '') + '" id="c-big">' + (endDay.close < 0 ? '−' : '') + yb(endDay.close) + '</div>' +
+      '<dl class="kpis"><div><dt>今日の残高</dt><dd class="' + (tDay.close < 0 ? 'neg' : '') + '">' + bl(tDay.close) + '<small>' + md(tKey) + '時点</small></dd></div>' +
+      '<div><dt>' + (+smE.slice(5)) + '月の収支</dt><dd class="' + cls(mNet) + '">' + sgn(mNet) + '<small>損益・入出金・返済</small></dd></div>' +
+      '<div><dt>いちばん少ない日</dt><dd class="' + (low && low.c < 0 ? 'neg' : '') + '">' + (low ? bl(low.c) + '<small>' + md(low.d) + '（' + WD[dow(low.d)] + '）・120日以内</small>' : '—') + '</dd></div></dl>' +
+      (short ? '<div class="alert" role="alert">' + IC.warn + '<span><b>' + md(short.d) + '（' + WD[dow(short.d)] + '）に残高がマイナス</b>になる見込みです（' + bl(short.c) + '）。入金や支払日を確認してください。</span></div>' : '') +
+      (!cf.demo && !state.cash.saved ? '<div class="proj">開始残高が未設定のため、0円から計算しています。日別資金繰り表の「開始残高」をタップして入力してください。</div>' : '');
+    $('c-hero').innerHTML = heroHtml; $('c-hero').hidden = false;
+    countUp('c-big', endDay.close, function (n) { return (n < 0 ? '−' : '') + yb(n); });
 
     var sm = cf.selM, first = sm + '-01', last = endOfMonth(sm), from = first < cf.start ? cf.start : first;
     var rows = [], tot = { pnl: 0, sal: 0, oin: 0, oout: 0, rak: 0, amz: 0, repay: 0, brw: 0, inc: 0, exp: 0, net: 0 };
@@ -1739,6 +2012,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
         '<button type="button" class="lnk" data-osave>保存</button><button type="button" class="lnk" data-ocancel>やめる</button></div>' + (state.oMsg ? '<p class="msg err">' + esc(state.oMsg) + '</p>' : '') + '</td></tr>' : '');
     rows.forEach(function (day) {
       var x = days[day], w = dow(day);
+      if (state.cfOnly && !x.lines.length && day !== today) return;
       body += '<tr class="' + (w === 0 || w === 6 ? 'wkend ' : '') + (day === today ? 'today' : '') + '" data-cday="' + day + '">' +
         '<td class="rl"><button type="button" class="mth" aria-label="' + md(day) + 'の詳細を開く">' + md(day) + '<span class="wd">' + WD[w] + '</span></button></td>' +
         cols.map(function (c) { return numCell(x.f[c[0]], c[2]); }).join('') +
@@ -1755,7 +2029,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     $('c-nav').innerHTML = navBtns;
     $('c-acts').innerHTML = ''; /* 記録は画面下の「＋記録」から */
     $('c-table').innerHTML =
-      '<div class="cfhead"><h2>' + foldBtn('table', '日別資金繰り表') + '</h2></div>' +
+      '<div class="cfhead"><h2>' + foldBtn('table', '日別資金繰り表') + '</h2><button type="button" class="tgl" data-cfonly aria-pressed="' + !!state.cfOnly + '">動きのある日だけ</button></div>' +
       '<div class="cf-wrap"><table class="cf cfd" aria-label="' + monthLabel + 'の日別資金繰り表">' + head + '<tbody>' + body + '</tbody></table></div>' +
       '';
 
@@ -1836,10 +2110,72 @@ details.inner>summary{font:500 14px var(--font-ui)}
       if (L.payment > 0) lrows += '<div class="row r3b"><div class="d">' + esc(L.name) + 'の返済<small>毎月' + L.day + '日</small></div><div class="n neg">−' + yen(L.payment) + '</div>' + cashBtns(cf.demo, 'data-el="' + esc(L.id) + '"', 'data-delloan="' + esc(L.id) + '"', 'l' + L.id) + '</div>';
     });
     if (lrows) $('c-rec-list').innerHTML = '<div class="table">' + (rr.length ? $('c-rec-list').innerHTML.replace(/^<div class="table">|<\/div>$/g, '') : '') + lrows + '</div>';
-    ['table', 'loans', 'list'].forEach(function (k) { $('c-' + k).classList.toggle('collapsed', !!state.fold[k]); });
+    renderSubs(cf); /* 予算の欄は出さない */
+    ['table', 'loans', 'list', 'budget', 'subs'].forEach(function (k) { $('c-' + k).classList.toggle('collapsed', !!state.fold[k]); });
     renderDay(cf);
   }
 
+  /* 支出の月予算：区分ごとに、今日までに出た額（濃い色）と月末までの予定（淡い色）を予算と比べる */
+  var BUD = [['oout', '支出'], ['rak', '楽天カード'], ['amz', 'Amazonカード']];
+  function renderBudget(cf) {
+    var el = $('c-budget'), sm = cf.selM, t = cf.today, B = state.cash.budgets || {}, first = sm + '-01' < cf.start ? cf.start : sm + '-01', last = endOfMonth(sm);
+    var act = {}, done = {}; BUD.forEach(function (b) { act[b[0]] = 0; done[b[0]] = 0; });
+    for (var d = first; d <= last; d = addDays(d, 1)) BUD.forEach(function (b) { var v = cf.days[d].f[b[0]] || 0; act[b[0]] += v; if (d <= t) done[b[0]] += v; });
+    var set = BUD.filter(function (b) { return B[b[0]] > 0; }), cur = sm === t.slice(0, 7), left = cur ? daysBetween(t, last) + 1 : 0;
+    var h = '<div class="cfhead"><h2>' + foldBtn('budget', (+sm.slice(5)) + '月の予算') + '</h2>' + (cf.demo ? '' : '<button type="button" class="lnk" data-bedit>' + (state.bEdit ? 'やめる' : set.length ? '予算を変える' : '予算を決める') + '</button>') + '</div>';
+    if (state.bEdit) {
+      h += '<div class="bud-ed">' + BUD.map(function (b) { return '<div class="field"><label for="bud-' + b[0] + '">' + b[1] + '（円・空欄なら予算なし）</label><div class="amt"><span>¥</span><input id="bud-' + b[0] + '" type="text" inputmode="numeric" autocomplete="off" value="' + (B[b[0]] ? nf.format(B[b[0]]) : '') + '"></div></div>'; }).join('') +
+        '<button type="button" class="btn" data-bsave>予算を保存</button>' + (state.bMsg ? '<p class="msg err">' + esc(state.bMsg) + '</p>' : '') + '<p class="hint" style="margin-top:8px">予算は毎月同じ金額です。定期の支出とカードの支払いも含めて数えます（借入の返済は含めません）。</p></div>';
+    } else if (!set.length) {
+      h += '<p class="hint" style="margin-top:8px">区分ごとに1か月の予算を決めると、使った額と予定の額を予算と比べて表示します。</p>';
+    } else {
+      h += set.map(function (b) {
+        var k = b[0], bud = B[k], a = act[k], dn = done[k], over = a > bud, rest = bud - a;
+        var wDone = Math.min(100, dn / bud * 100), wAll = Math.min(100, a / bud * 100);
+        return '<div class="bud"><div class="bud-h"><span>' + b[1] + '</span><span class="n ' + (over ? 'neg' : '') + '">' + yen(a) + '<small>／' + yen(bud) + '</small></span></div>' +
+          '<div class="bbar' + (over ? ' over' : '') + '" role="img" aria-label="' + b[1] + '：予算' + yen(bud) + 'のうち、今日まで' + yen(dn) + '、予定を含めて' + yen(a) + '"><i class="plan" style="width:' + wAll.toFixed(1) + '%"></i><i class="done" style="width:' + wDone.toFixed(1) + '%"></i></div>' +
+          '<p class="bud-s">' + (cur ? '今日まで ' + yen(dn) + '・' : '') + (over ? '<b class="neg">予算を ' + yen(-rest) + ' 超える見込み</b>' : '残り <b>' + yen(rest) + '</b>' + (cur && left > 0 ? '（1日あたり ' + yen(Math.floor(rest / left)) + '・残り' + left + '日）' : '')) + '</p></div>';
+      }).join('') + '<p class="foot">濃い色は今日までに出た額、淡い色は月末までの予定（定期・カード）です。</p>';
+    }
+    el.innerHTML = h;
+  }
+  /* 定期・サブスクの一覧：次の回の日付、月額の合計と年額 */
+  function renderSubs(cf) {
+    var el = $('c-subs'), t = cf.today, rows = [], outM = 0, inM = 0;
+    cf.src.recurring.forEach(function (r) {
+      if (r.to && r.to < curMonth()) return;
+      var nm = nextOccM(r); if (r.to && nm > r.to) return;
+      var amt = r.ovr && r.ovr[nm] != null ? r.ovr[nm] : recBase(r, nm), base = recBase(r, nm);
+      if (CAT_OUT[r.cat]) outM += base; else inM += base;
+      rows.push({ id: r.id, name: r.name, out: CAT_OUT[r.cat], next: occDate(r, nm), amt: amt, sub: '毎月' + r.day + '日・' + CAT_LABEL[r.cat] });
+    });
+    cf.src.loans.forEach(function (L) {
+      if (!(L.payment > 0)) return;
+      var nx = loanSchedule(L, cf.start).filter(function (x) { return !x.x && x.d >= t; })[0]; if (!nx) return;
+      if (!loanVia(L)) outM += L.payment;
+      rows.push({ id: L.id, loan: true, name: L.name + 'の返済', out: true, next: nx.d, amt: nx.pay, sub: '毎月' + L.day + '日' + (loanVia(L) ? '・' + CAT_LABEL[loanVia(L)] + '払い（合計に含めない）' : '') });
+    });
+    rows.sort(function (a, b) { return a.next < b.next ? -1 : a.next > b.next ? 1 : 0; });
+    var h = '<div class="cfhead"><h2>' + foldBtn('subs', '定期・サブスク') + '</h2><span class="sub">' + rows.length + '件</span></div>';
+    if (!rows.length) { el.innerHTML = h + '<p class="hint" style="margin-top:8px">「＋記録」の「定期・借入」から、給与・家賃・サブスクなど毎月の入出金を登録できます。</p>'; return; }
+    h += '<dl class="subtot"><div><dt>毎月の支出</dt><dd class="neg">−' + yen(outM) + '</dd></div><div><dt>年額</dt><dd class="neg">−' + yen(outM * 12) + '</dd></div><div><dt>毎月の収入</dt><dd class="pos">+' + yen(inM) + '</dd></div></dl>';
+    h += '<div class="table">' + rows.map(function (x) {
+      return '<div class="row r3b"><div class="d">' + esc(x.name) + '<small>次回 ' + md(x.next) + '（' + WD[dow(x.next)] + '）・' + esc(x.sub) + '</small></div><div class="n ' + (x.out ? 'neg' : 'pos') + '">' + (x.out ? '−' : '+') + yen(x.amt) + '</div>' +
+        (cf.demo ? '<span></span>' : '<span class="acts"><button type="button" class="lnk" ' + (x.loan ? 'data-el' : 'data-er') + '="' + esc(x.id) + '">編集</button></span>') + '</div>';
+    }).join('') + '</div><p class="foot">合計は、次の回の月の金額（その月だけの変更は除く）で数えています。</p>';
+    el.innerHTML = h;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-bedit],[data-bsave],[data-cfonly]'); if (!b) return;
+    if (b.hasAttribute('data-cfonly')) { state.cfOnly = !state.cfOnly; try { localStorage.setItem('pnl-notebook-cfonly', state.cfOnly ? '1' : '0'); } catch (er) {} render(); return; }
+    if (b.hasAttribute('data-bedit')) { state.bEdit = !state.bEdit; state.bMsg = ''; state.fold.budget = false; render(); return; }
+    if (!backend) return;
+    var nb = {}, bad = '';
+    BUD.forEach(function (x) { var v = $('bud-' + x[0]).value.trim(); if (!v) return; var p = parseAmount(v); if (isNaN(p.value) || p.neg) bad = x[1] + 'の予算は0以上の数字で入力してください。'; else if (p.value > 0) nb[x[0]] = p.value; });
+    if (bad) { state.bMsg = bad; render(); return; }
+    var undoB = cashPayload({});
+    Promise.resolve(backend.saveCash(cashPayload({ budgets: nb }))).then(function () { state.bEdit = false; state.bMsg = ''; render(); showToast('予算を保存しました', function () { return backend.saveCash(undoB); }); }, function () { state.bMsg = '保存できませんでした。'; render(); });
+  });
   function balTxt(n) { return n < 0 ? '貸し残高 ' + yen(n) : '借入残高 ' + yen(n); }
   function recAmt(l, demo, txt) {
     if (l.k === 'loan' && !demo && l.m) return '<button type="button" class="lint" data-lint="' + esc(l.id + '|' + l.m + '|p') + '" aria-label="' + esc(l.label) + 'の' + ym(l.m) + 'の返済額・返済日を変更">' + txt + '</button>';
@@ -1962,10 +2298,13 @@ details.inner>summary{font:500 14px var(--font-ui)}
     Promise.resolve(backend.saveCash(pl)).then(render, function () { state.lMsg = '保存できませんでした。'; render(); });
   }
   function dailyInt(L, d, bb, cf) {
-    var last = cf.start;
+    var last = accStart(L, cf.start);
     loanSchedule(L, cf.start).forEach(function (r) { if (!r.b && r.d < d && r.d > last) last = r.d; });
-    var days = Math.max(0, Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(last + 'T00:00:00Z')) / 86400000));
-    return { days: days, last: last, interest: Math.floor(bb * (L.rate || 0) / 100 / 365 * days) };
+    var days = Math.max(0, daysBetween(last, d)), r = (L.rate || 0) / 100 / 365;
+    var bs = loanSchedule(L, cf.start).filter(function (x) { return x.b && x.d > last && x.d < d; }), pre = bb, from = last, acc = 0;
+    bs.forEach(function (x) { pre -= x.pay; });
+    bs.forEach(function (x) { acc += Math.floor(pre * r * daysBetween(from, x.d)); pre += x.pay; from = x.d; });
+    return { days: days, last: last, interest: acc + Math.floor(pre * r * Math.max(0, daysBetween(from, d))) };
   }
   function syncTabSels() {
     Array.prototype.forEach.call(document.querySelectorAll('select.tabsel'), function (sel) {
@@ -2018,7 +2357,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     [['ci', 'i'], ['cr', 'r'], ['cl', 'l']].forEach(function (q) {
       var on = !!e && (e.kind === q[1] || (q[1] === 'i' && e.kind === 'x'));
       $(q[0] + '-submit').textContent = on ? '更新する' : DEF_BTN[q[0]];
-      $(q[0] + '-cancel').hidden = !on;
+      $(q[0] + '-cancel').hidden = !on; var ag = $(q[0] + '-again'); if (ag) ag.hidden = on;
     });
   }
   function clearCashForms() {
@@ -2127,7 +2466,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
   function updateFormButtons() {
     var d = $('f-date').value, ed = !!state.pEdit, n = itemsOf(state.entries[d]).length;
     $('f-submit').textContent = ed ? 'この記録を更新' : (n ? '記録を追加（この日 ' + n + '件）' : '記録する');
-    $('f-delete').hidden = !ed; $('f-cancel').hidden = !ed;
+    $('f-delete').hidden = !ed; $('f-cancel').hidden = !ed; $('f-again').hidden = ed;
     $('f-delete').textContent = 'この記録を削除';
     $('f-delete').classList.remove('armed');
     state.armed = false;
@@ -2142,11 +2481,12 @@ details.inner>summary{font:500 14px var(--font-ui)}
       banner.hidden = true;
       return;
     }
-    var v = view(), c = compute(v.entries);
+    var v = view(), c = compute(v.entries), fv = fview(v), fc = compute(fv.entries);
     var onCash = state.view === 'cash', showDemo = onCash ? (v.demo && !state.cash.saved) : v.demo;
     banner.hidden = !showDemo || state.view === 'set';
     if (showDemo) banner.textContent = onCash ? 'いまはサンプルの資金繰りを表示しています。日別表の前月繰越の残高をタップして入力すると、あなたのデータに切り替わります。' : 'いまはサンプルデータを表示しています。最初の記録を保存すると、あなたのデータに切り替わります。';
-    renderHero(c, v); renderStats(c, v); renderCharts(c, v); renderHistory(c, v); renderPCal(v); renderCash(v); renderSal(false);
+    /* 目標（hero）は全体で数え、それ以外は上部の区分の絞り込みに従う */
+    renderPFilter(); renderPSum(fv); renderHero(c, v); renderStats(fc, fv); renderCharts(c, v); renderHistory(fc, fv); renderPCal(v); renderCash(v); renderSal(false);
     fillSettings(); updateFormButtons(); syncRepUI(); syncFormCard(); syncTabSels(); wrapBackend(); rollGoal();
     if (!state.initDone) { state.initDone = true; $('settings').open = false; }
   }
@@ -2189,7 +2529,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     updateFormButtons();
   }
   function resetForm() {
-    state.pEdit = null; $('f-cat').value = 'stock'; $('f-date').value = todayStr(); $('f-amount').value = ''; $('f-memo').value = ''; setSign(false); updateFormButtons();
+    state.pEdit = null; $('f-cat').value = 'stock'; $('f-date').value = todayStr(); $('f-amount').value = ''; $('f-memo').value = ''; setSign(!!state.lastNeg); updateFormButtons();
   }
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function toForm() { $('form-card').hidden = false; var rb = document.querySelector('[data-openrec]'); if (rb) rb.setAttribute('aria-expanded', 'true'); $('form-card').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); }
@@ -2202,7 +2542,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return msg('f-msg', '日付を選んでください。', true);
     if (date > todayStr()) return msg('f-msg', '未来の日付は記録できません。今日以前の日付を選んでください。', true);
     if (isNaN(p.value)) return msg('f-msg', '金額を数字で入力してください。', true);
-    var neg = p.neg || $('sign-loss').checked, pnl = neg && p.value ? -p.value : p.value;
+    var neg = p.neg || $('sign-loss').checked, pnl = neg && p.value ? -p.value : p.value, again = e.submitter && e.submitter.id === 'f-again' && !state.pEdit;
     var btn = $('f-submit'); btn.disabled = true;
     try {
       var memo = $('f-memo').value.trim(), undoP = snapDay(date), cur = itemsOf(state.entries[date]).slice(), upd = false;
@@ -2210,8 +2550,11 @@ details.inner>summary{font:500 14px var(--font-ui)}
       if (!upd) cur.push({ id: uid(), pnl: pnl, memo: memo, cat: $('f-cat').value });
       await backend.saveDay(date, cur);
       var tot = mkDay(cur).pnl, catLab = PCAT[$('f-cat').value] || '';
+      state.lastNeg = pnl < 0; try { localStorage.setItem('pnl-notebook-last', JSON.stringify({ cat: $('f-cat').value, neg: state.lastNeg })); } catch (er) {}
+      var keepCat = $('f-cat').value;
       resetForm();
       msg('f-msg', md(date) + ' の損益 ' + sgn(pnl) + ' を' + (upd ? '更新' : '追加') + 'しました。この日の合計は ' + sgn(tot) + ' です。');
+      if (again) { $('f-date').value = date; $('f-cat').value = keepCat; updateFormButtons(); rsRender(); showToast(md(date) + ' ' + catLab + ' ' + sgn(pnl) + ' を記録しました', function () { return undoP ? backend.saveDay(date, undoP) : backend.removeEntry(date); }); $('f-amount').focus({ preventScroll: true }); btn.disabled = false; return; }
       rsDone(md(date) + ' ' + catLab + ' ' + sgn(pnl) + ' を' + (upd ? '更新' : '記録') + 'しました', function () { return undoP ? backend.saveDay(date, undoP) : backend.removeEntry(date); });
       renderSaveState();
     } catch (err) {
@@ -2236,7 +2579,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
   function b64u(u8) { var b = ''; for (var i = 0; i < u8.length; i += 8192) b += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   async function exportCode() {
-    var obj = { entries: state.entries, settings: state.settings, cash: cashPayload({}), salary: { rows: state.salary.rows } };
+    var obj = { entries: state.entries, settings: state.settings, cash: cashPayload({}), salary: salPayload(state.salary.rows) };
     var raw = new TextEncoder().encode(JSON.stringify(obj));
     if (typeof CompressionStream === 'function') {
       try { var z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); return 'PNL1:' + b64u(z); } catch (e) {}
@@ -2344,15 +2687,26 @@ details.inner>summary{font:500 14px var(--font-ui)}
     if (!backend) throw new Error('読み込み中です。少し待ってからもう一度お試しください。');
     var dates = Object.keys(o.entries).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); });
     if (!keepUndo) { var before = await exportCode(); state.undo = before; lsSet(UNDO_KEY, before); }
-    var old = Object.keys(state.entries);
-    for (var i = 0; i < old.length; i++) if (dates.indexOf(old[i]) < 0) await backend.removeEntry(old[i]);
-    for (var j = 0; j < dates.length; j++) { var nd = normDay(o.entries[dates[j]]); if (nd) await backend.saveDay(dates[j], itemsOf(nd)); }
-    var st = cleanSettings(o.settings || {});
-    await backend.saveSettings({ targetAmount: st.targetAmount, targetDate: st.targetDate, targetFrom: st.targetFrom, history: st.history, excludeHolidays: st.excludeHolidays });
-    var cc = cleanCash(o.cash || {});
-    await backend.saveCash({ startFix: true, startDate: cc.startDate || defaultStart(), opening: cc.opening, items: cc.items, recurring: cc.recurring, loans: cc.loans });
+    var old = Object.keys(state.entries), st = cleanSettings(o.settings || {}), cc = cleanCash(o.cash || {});
+    var cashIn = { startFix: true, startDate: cc.startDate || defaultStart(), opening: cc.opening, items: cc.items, recurring: cc.recurring, loans: cc.loans, budgets: cc.budgets };
+    var setIn = { targetAmount: st.targetAmount, targetDate: st.targetDate, targetFrom: st.targetFrom, history: st.history, excludeHolidays: st.excludeHolidays };
     /* 給与は、読み込むデータに含まれているときだけ置き換える（古いコードでは今の給与を残す） */
-    if (o.salary && Array.isArray(o.salary.rows) && backend.saveSalary) await backend.saveSalary(cleanSalary(o.salary));
+    var salIn = o.salary && Array.isArray(o.salary.rows) ? cleanSalary(o.salary) : null;
+    if (salIn && !salIn.lock && state.salary.lock) salIn.lock = state.salary.lock; /* 古いバックアップでロックを弱めない */
+    if (state.kind === 'local') {
+      /* この端末内：一度にまとめて保存する（途中で半端な状態にならない） */
+      var ne = {}; dates.forEach(function (d) { var nd = normDay(o.entries[d]); if (nd) ne[d] = nd; });
+      state.entries = ne; state.settings = cleanSettings(setIn); state.cash = cleanCash(cashIn); if (salIn) state.salary = salIn;
+      if (!lsSave()) throw new Error('この端末に保存できませんでした');
+      render();
+    } else {
+      /* Claude上：新しいデータを先に書き、最後に要らなくなった日を消す（途中で止まっても記録が欠けない） */
+      for (var j = 0; j < dates.length; j++) { var nd = normDay(o.entries[dates[j]]); if (nd) await backend.saveDay(dates[j], itemsOf(nd)); }
+      await backend.saveSettings(setIn);
+      await backend.saveCash(cashIn);
+      if (salIn && backend.saveSalary) await backend.saveSalary(salIn);
+      for (var i = 0; i < old.length; i++) if (dates.indexOf(old[i]) < 0) await backend.removeEntry(old[i]);
+    }
     $('io-undo').hidden = !(state.undo || lsGet(UNDO_KEY));
     msg('io-msg', doneText.replace('{n}', dates.length));
     renderAutoList();
@@ -2403,7 +2757,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
   var stamp = function () { return todayStr().replace(/-/g, ''); };
   $('io-file-save').addEventListener('click', async function () {
     msg('io-msg', '');
-    var body = JSON.stringify({ app: 'pnl-notebook', format: 1, exportedAt: new Date().toISOString(), data: { entries: state.entries, settings: state.settings, cash: cashPayload({}), salary: { rows: state.salary.rows } } }, null, 1);
+    var body = JSON.stringify({ app: 'pnl-notebook', format: 1, exportedAt: new Date().toISOString(), data: { entries: state.entries, settings: state.settings, cash: cashPayload({}), salary: salPayload(state.salary.rows) } }, null, 1);
     try { var r = await saveFile('収支note_バックアップ_' + stamp() + '.json', body, 'application/json'); msg('io-msg', r === 'declined' ? '保存を取りやめました。' : 'バックアップのファイルを用意しました（損益 ' + Object.keys(state.entries).length + '日分と資金繰り）。'); }
     catch (e) { msg('io-msg', 'ファイルに保存できませんでした。' + (e && e.message || ''), true); }
   });
@@ -2446,7 +2800,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
       var raw = lsGet(key) || '';
       if (key === BK_KEY) { autoBackups().forEach(function (b) { try { scanList.push({ label: '自動バックアップ ' + md(b.date), o: JSON.parse(b.data) }); } catch (e) { scanList.push({ label: '自動バックアップ ' + md(b.date) + '（読めません）', o: null }); } }); continue; }
       if (key === UNDO_KEY) { try { scanList.push({ label: '読み込み前の控え', o: await decodeCode(raw) }); } catch (e) { scanList.push({ label: '読み込み前の控え（読めません）', o: null }); } continue; }
-      try { scanList.push({ label: key === LS_KEY ? 'いま使っているデータ' : '保管データ（' + key + '）', o: JSON.parse(raw), cur: key === LS_KEY }); }
+      try { scanList.push({ label: key === LS_KEY ? 'いま使っているデータ' : key === PRE_KEY ? 'この版に更新する前のデータ' : '保管データ（' + key + '）', o: JSON.parse(raw), cur: key === LS_KEY }); }
       catch (e) { scanList.push({ label: key + '（読めません・' + raw.length + '文字）', o: null }); }
     }
     $('io-scan-out').innerHTML = scanList.length ? scanList.map(function (it, i) {
@@ -2462,11 +2816,28 @@ details.inner>summary{font:500 14px var(--font-ui)}
   });
   function renderAutoList() {
     var box = $('io-auto'); if (!box) return;
+    if (state.kind === 'db') { renderDbBk(box); return; }
     if (state.kind !== 'local') { box.innerHTML = ''; return; }
     var arr = autoBackups();
     box.innerHTML = '<h3 class="subh" style="margin-top:24px">自動バックアップ（この端末内・直近7日）</h3><p class="hint">その日に最初に保存する前の状態を、自動で残しています。</p>' +
       (arr.length ? arr.map(function (b, i) { var n = 0; try { n = Object.keys(JSON.parse(b.data).entries || {}).length; } catch (e) {} return '<div class="autobk"><span>' + md(b.date) + '（' + WD[dow(b.date)] + '）の保存前<small class="hint" style="margin-left:8px">損益 ' + n + '日分</small></span><button type="button" class="lnk" data-autobk="' + i + '">この時点に戻す</button></div>'; }).join('') : '<p class="hint" style="margin-top:8px">まだありません。</p>');
   }
+  var dbBk = [];
+  function renderDbBk(box) {
+    if (!state.bkCol) { box.innerHTML = ''; return; }
+    box.innerHTML = '<h3 class="subh" style="margin-top:24px">自動バックアップ（Claude上・直近7日）</h3><p class="hint">その日に最初に開いたときの状態と、この版に更新する前の状態を、自動で残しています。</p><p class="hint" style="margin-top:8px">読み込み中…</p>';
+    state.bkCol.get().then(function (qs) {
+      dbBk = qs.docs.map(function (d) { var v = d.data() || {}; return { id: d.id, date: String(v.date || ''), at: +v.at || 0, data: typeof v.data === 'string' ? v.data : '' }; }).filter(function (b) { return b.data && /^\d{4}-\d{2}-\d{2}$/.test(b.date); }).sort(function (a, b) { return b.at - a.at; });
+      box.innerHTML = '<h3 class="subh" style="margin-top:24px">自動バックアップ（Claude上・直近7日）</h3><p class="hint">その日に最初に開いたときの状態と、この版に更新する前の状態を、自動で残しています。</p>' +
+        (dbBk.length ? dbBk.map(function (b, i) { var n = 0; try { n = Object.keys(JSON.parse(b.data).entries || {}).length; } catch (e) {} return '<div class="autobk"><span>' + md(b.date) + '（' + WD[dow(b.date)] + '）' + (b.id === 'pre-v2' ? 'の更新前' : 'に開いたとき') + '<small class="hint" style="margin-left:8px">損益 ' + n + '日分</small></span><button type="button" class="lnk" data-dbbk="' + i + '">この時点に戻す</button></div>'; }).join('') : '<p class="hint" style="margin-top:8px">まだありません。</p>');
+    }, function () { box.innerHTML = '<p class="hint" style="margin-top:24px">自動バックアップを読み込めませんでした。</p>'; });
+  }
+  document.addEventListener('click', async function (e) {
+    var b = e.target.closest && e.target.closest('[data-dbbk]'); if (!b) return;
+    var it = dbBk[+b.dataset.dbbk], o;
+    try { o = dataOf(JSON.parse(it.data)); } catch (er) { return msg('io-msg', 'このバックアップは読み込めませんでした。', true); }
+    await runImport(o, md(it.date) + 'の自動バックアップ', md(it.date) + 'の状態に戻しました（損益 {n}日分と資金繰り）。', false, null);
+  });
   $('io-card').addEventListener('toggle', function () { if (this.open) { renderAutoList(); $('io-undo').hidden = !(state.undo || lsGet(UNDO_KEY)); } });
   document.addEventListener('click', async function (e) {
     var b = e.target.closest && e.target.closest('[data-autobk]'); if (!b) return;
@@ -2512,7 +2883,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
   }
   function cashPayload(over) {
     var c = state.cash;
-    return Object.assign({ startFix: true, startDate: c.startDate || defaultStart(), opening: c.opening, items: JSON.parse(JSON.stringify(c.items)), recurring: JSON.parse(JSON.stringify(c.recurring)), loans: JSON.parse(JSON.stringify(c.loans)) }, over);
+    return Object.assign({ startFix: true, startDate: c.startDate || defaultStart(), opening: c.opening, items: JSON.parse(JSON.stringify(c.items)), recurring: JSON.parse(JSON.stringify(c.recurring)), loans: JSON.parse(JSON.stringify(c.loans)), budgets: Object.assign({}, c.budgets || {}) }, over);
   }
   function armOrDo(key, fn) {
     if (state.armKey !== key) {
@@ -2528,7 +2899,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
   $('ci-form').addEventListener('submit', async function (e) {
     e.preventDefault(); msg('ci-msg', '');
     if (!backend) return msg('ci-msg', '読み込み中です。少し待ってからもう一度お試しください。', true);
-    var d = $('ci-date').value, cat = $('ci-cat').value, amt = parseAmt('ci-amount');
+    var d = $('ci-date').value, cat = $('ci-cat').value, amt = parseAmt('ci-amount'), againC = e.submitter && e.submitter.id === 'ci-again' && !state.cEdit;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return msg('ci-msg', '日付を選んでください。', true);
     if (!CAT_LABEL[cat]) return msg('ci-msg', '区分を選んでください。', true);
     if (amt === null) return msg('ci-msg', '金額は1円以上の数字で入力してください。', true);
@@ -2565,6 +2936,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
       if (ed) endEdit();
       msg('ci-msg', ed ? md(d) + ' の ' + CAT_LABEL[cat] + ' を更新しました。' : md(d) + ' に ' + CAT_LABEL[cat] + ' ' + yen(amt) + ' を追加しました。');
       render();
+      if (againC) { $('ci-date').value = d; $('ci-cat').value = cat; syncRepUI(); showToast(md(d) + ' ' + CAT_LABEL[cat] + ' ' + yen(amt) + ' を記録しました', function () { return backend.saveCash(undoC); }); $('ci-amount').focus({ preventScroll: true }); btn.disabled = false; return; }
       rsDone(md(d) + ' ' + CAT_LABEL[cat] + ' ' + yen(amt) + ' を' + (ed ? '更新' : '記録') + 'しました', function () { return backend.saveCash(undoC); });
     } catch (err) { msg('ci-msg', '追加できませんでした。この画面の編集権限がないか、通信に失敗しています。', true); }
     btn.disabled = false;
@@ -2577,12 +2949,14 @@ details.inner>summary{font:500 14px var(--font-ui)}
     var cat = $('cr-cat').value, amt = parseAmt('cr-amount'), dp = parseAmount($('cr-day').value), from = $('cr-from').value;
     if (!CAT_LABEL[cat]) return msg('cr-msg', '区分を選んでください。', true);
     if (amt === null) return msg('cr-msg', '金額は1円以上の数字で入力してください。', true);
-    if (isNaN(dp.value) || dp.neg || dp.value < 1 || dp.value > 31) return msg('cr-msg', '毎月の日は、1〜31の数字で入力してください。', true);
+    if (isNaN(dp.value) || dp.neg || dp.value < 1 || dp.value > 31 || /[.．]/.test($('cr-day').value)) return msg('cr-msg', '毎月の日は、1〜31の数字で入力してください。', true);
     if (from && !/^\d{4}-\d{2}$/.test(from)) return msg('cr-msg', '開始月は、年と月を選んでください。', true);
     var ed = state.cEdit && state.cEdit.kind === 'r' ? state.cEdit : null;
-    if (!ed && state.cash.recurring.length >= 30) return msg('cr-msg', '定期は30件まで登録できます。', true);
     var pl = cashPayload({});
     var robj = { id: ed ? ed.id : uid(), name: ($('cr-name').value.trim() || CAT_LABEL[cat]).slice(0, 30), cat: (ed && ed.cat && CAT_OUT[ed.cat] === CAT_OUT[cat]) ? ed.cat : cat, amount: amt, day: dp.value, from: from || '' };
+    var newMsg = '定期を登録しました。';
+    /* 新規で開始月が空欄なら、まだ来ていない最初の回から（過ぎた月に遡って入れない） */
+    if (!ed && !from) { var fm = curMonth(); if (occDate(robj, fm) < todayStr()) fm = addMonths(fm, 1); robj.from = fm; newMsg = occLabel(robj, fm) + 'の回から定期を登録しました。'; }
     var rix = ed ? pl.recurring.findIndex(function (r) { return r.id === ed.id; }) : -1;
     var eff = ed ? $('cr-eff').value : '', pastFix = ed && $('cr-past').checked, doneMsg = '';
     if (eff && !/^\d{4}-\d{2}$/.test(eff)) return msg('cr-msg', '金額を変える月は、年と月を選んでください。', true);
@@ -2609,13 +2983,15 @@ details.inner>summary{font:500 14px var(--font-ui)}
           var tdy = todayStr(), ns = newR.from;
           for (var k0 = 0; k0 < 14 && occDate(newR, ns) < tdy; k0++) ns = addMonths(ns, 1);
           newR.from = ns;
-          var oldR = Object.assign({}, prevR, { to: addMonths(ns, -1), ovr: {}, dov: {}, steps: (prevR.steps || []).slice() });
+          /* すでに終了月がある定期は、その終了月より後ろへ延ばさない（終わった回を復活させない） */
+          var cut = addMonths(ns, -1), ended = !!prevR.to && prevR.to < ns;
+          var oldR = Object.assign({}, prevR, { name: robj.name, to: prevR.to && prevR.to < cut ? prevR.to : cut, ovr: {}, dov: {}, steps: (prevR.steps || []).slice() });
           if (amtChanged && start <= oldR.to) addStep(oldR, start, amt);
           Object.keys(prevR.ovr || {}).forEach(function (k) { if (k >= ns) newR.ovr[k] = prevR.ovr[k]; else oldR.ovr[k] = prevR.ovr[k]; });
           Object.keys(prevR.dov || {}).forEach(function (k) { if (k >= ns) { if (robj.day === prevR.day) newR.dov[k] = prevR.dov[k]; } else oldR.dov[k] = prevR.dov[k]; });
           newR.steps = newR.steps.filter(function (st) { return st.from > ns; });
-          pl.recurring[rix] = oldR; pl.recurring.push(newR);
-          doneMsg = (amtChanged && start < ns ? occLabel(oldR, start) + 'の回から ' + yen(amt) + ' に、' : '') + occLabel(newR, ns) + 'の回から新しい設定' + (amtChanged ? '（' + yen(amt) + '）' : '') + 'に変更しました。それより前の分は今までのままです。';
+          pl.recurring[rix] = oldR; if (!ended) pl.recurring.push(newR);
+          doneMsg = ended ? 'この定期は' + ym(prevR.to) + 'で終わっているため、名称だけを更新しました。過ぎた回は今までのままです。' : (amtChanged && start < ns ? occLabel(oldR, start) + 'の回から ' + yen(amt) + ' に、' : '') + occLabel(newR, ns) + 'の回から新しい設定' + (amtChanged ? '（' + yen(amt) + '）' : '') + 'に変更しました。それより前の分は今までのままです。';
         } else {
           robj.amount = prevR.amount;
           if (amtChanged) {
@@ -2624,6 +3000,8 @@ details.inner>summary{font:500 14px var(--font-ui)}
           }
           pl.recurring[rix] = robj;
           doneMsg = amtChanged ? occLabel(robj, start) + 'の回から ' + yen(amt) + ' に変更しました。' + (past ? 'それより前の分は今までのままです。' : '') : '更新しました。' + (past && structural ? '' : '');
+          var later = amtChanged ? robj.steps.filter(function (st) { return st.from > start; }) : [];
+          if (later.length) doneMsg += '先に予定していた変更（' + stepsTxt({ steps: later }) + '）はそのまま残っています。不要なら「金額が変わった時期」から削除してください。';
         }
         if (clamped) doneMsg += (+eff.slice(5)) + '月はすでに過ぎた回があるため、' + (+start.slice(5)) + '月の回からにしました。過去の分も直すときは「過去の分もまとめて直す」を選んでください。';
       }
@@ -2632,8 +3010,8 @@ details.inner>summary{font:500 14px var(--font-ui)}
     try {
       await backend.saveCash(pl);
       $('cr-name').value = ''; $('cr-amount').value = ''; $('cr-day').value = '';
-      endEdit(); msg('cr-msg', ed ? doneMsg : '定期を登録しました。'); render();
-      showToast(ed ? doneMsg.split('。')[0] : '定期を登録しました', function () { return backend.saveCash(undoR); });
+      endEdit(); msg('cr-msg', ed ? doneMsg : newMsg); render();
+      showToast((ed ? doneMsg : newMsg).split('。')[0], function () { return backend.saveCash(undoR); });
     } catch (err) { msg('cr-msg', '登録できませんでした。', true); }
     delete $('cr-submit').dataset.busy;
   });
@@ -2647,7 +3025,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     if (bal === null) return msg('cl-msg', '借入残高は1円以上の数字で入力してください。', true);
     if (pay === null) return msg('cl-msg', '毎月の返済額は1円以上の数字で入力してください。定期返済がなければ空欄にしてください。', true);
     if (isNaN(rate) || rate < 0 || rate > 100) return msg('cl-msg', '年利は0〜100の数字で入力してください。', true);
-    if (hasPay && ($('cl-day').value.trim() === '' || isNaN(dp.value) || dp.neg || dp.value < 1 || dp.value > 31)) return msg('cl-msg', '返済日は、1〜31の数字で入力してください。', true);
+    if (hasPay && ($('cl-day').value.trim() === '' || isNaN(dp.value) || dp.neg || dp.value < 1 || dp.value > 31 || /[.．]/.test($('cl-day').value))) return msg('cl-msg', '返済日は、1〜31の数字で入力してください。', true);
     if (from && !/^\d{4}-\d{2}$/.test(from)) return msg('cl-msg', '最初の返済月は、年と月を選んでください。', true);
     if (hasPay && $('cl-incl').value !== 'ex' && Math.round(bal * rate / 100 / 12) >= pay) return msg('cl-msg', '返済額が利息以下のため、借入残高が減りません。返済額を見直してください。', true);
     var ed = state.cEdit && state.cEdit.kind === 'l' ? state.cEdit : null;
@@ -2796,15 +3174,15 @@ details.inner>summary{font:500 14px var(--font-ui)}
         return backend.saveCash(pl);
       });
     }
-    else if (t.dataset.tab) { state.tab = t.dataset.tab; state.limit = 31; var v = view(); renderHistory(compute(v.entries), v); }
+    else if (t.dataset.tab) { state.tab = t.dataset.tab; state.limit = 31; var v = fview(view()); renderHistory(compute(v.entries), v); }
     else if (t.dataset.popen) { state.pOpen[t.dataset.popen] = !state.pOpen[t.dataset.popen]; render(); }
     else if (t.dataset.edit) {
       var ep = t.dataset.edit.split('|'), ee = state.entries[ep[0]], eit = itemsOf(ee).filter(function (it) { return it.id === ep[1]; })[0];
       if (eit) { $('f-date').value = ep[0]; state.pEdit = { date: ep[0], id: eit.id }; $('f-amount').value = nf.format(Math.abs(eit.pnl)); setSign(eit.pnl < 0); $('f-memo').value = eit.memo || ''; $('f-cat').value = eit.cat || 'stock'; updateFormButtons(); msg('f-msg', ''); toForm(); $('f-amount').focus({ preventScroll: true }); }
     }
-    else if (t.dataset.dopen) { state.dOpen[t.dataset.dopen] = !state.dOpen[t.dataset.dopen]; var v4 = view(); renderHistory(compute(v4.entries), v4); }
-    else if (t.dataset.gsec) { var gk = t.dataset.gsec; state.gOpen[gk] = t.getAttribute('aria-expanded') !== 'true'; var v3 = view(); renderHistory(compute(v3.entries), v3); }
-    else if (t.hasAttribute('data-more')) { state.limit += 31; var v2 = view(); renderHistory(compute(v2.entries), v2); }
+    else if (t.dataset.dopen) { state.dOpen[t.dataset.dopen] = !state.dOpen[t.dataset.dopen]; var v4 = fview(view()); renderHistory(compute(v4.entries), v4); }
+    else if (t.dataset.gsec) { var gk = t.dataset.gsec; state.gOpen[gk] = t.getAttribute('aria-expanded') !== 'true'; var v3 = fview(view()); renderHistory(compute(v3.entries), v3); }
+    else if (t.hasAttribute('data-more')) { state.limit += 31; var v2 = fview(view()); renderHistory(compute(v2.entries), v2); }
     else if (t.id === 'hero-edit') { $('settings').open = true; $('settings').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); }
   });
 
@@ -2858,7 +3236,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
       if (!state.formOpen || state.formMode !== 'one') showForm(true, 'one');
       $('ci-cat').value = cat; syncRepUI();
     }
-    state.rsLast = cat;
+    state.rsLast = cat; try { localStorage.setItem('pnl-notebook-last', JSON.stringify({ cat: cat, neg: !!state.lastNeg })); } catch (e) {}
     rsSync();
   }
   function rsOpen() {
@@ -2866,7 +3244,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     if (state.pEdit) resetForm();
     ['f-msg', 'ci-msg', 'cr-msg', 'cl-msg'].forEach(function (id) { msg(id, ''); });
     var t = todayStr(), st = state.cash.startDate || defaultStart();
-    $('f-date').value = t; $('ci-date').value = t < st ? st : t; updateFormButtons();
+    $('f-date').value = t; $('ci-date').value = t < st ? st : t; setSign(!!state.lastNeg); updateFormButtons();
     var last = state.rsLast, def = state.view === 'cash' ? (last && !PCAT[last] ? last : 'oout') : (last && PCAT[last] ? last : 'stock');
     rsPick(def);
   }
@@ -2979,6 +3357,12 @@ details.inner>summary{font:500 14px var(--font-ui)}
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('rec-sheet').hidden) rsClose(); });
 
+  /* 日付の「今日」「昨日」 */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-dset]'); if (!b) return;
+    var p = b.dataset.dset.split('|'), inp = $(p[0]); inp.value = addDays(todayStr(), +p[1]);
+    inp.dispatchEvent(new Event('change', { bubbles: true })); inp.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   /* 資金繰り：年月をタップして選ぶ */
   document.addEventListener('click', function (e) { var t = e.target; if (t && t.id === 'c-mpick') { try { if (t.showPicker) t.showPicker(); } catch (er) {} } });
   document.addEventListener('change', function (e) {
@@ -2990,6 +3374,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
   });
 
   /* ---------- boot ---------- */
+  try { var lastIn = JSON.parse(localStorage.getItem('pnl-notebook-last') || 'null'); if (lastIn && (PCAT[lastIn.cat] || CAT_LABEL[lastIn.cat])) state.rsLast = lastIn.cat; if (lastIn) state.lastNeg = !!lastIn.neg; } catch (e) {}
   var t0 = todayStr();
   $('f-date').value = t0; $('f-date').max = t0; var catOpts = CATS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('');
   $('ci-cat').innerHTML = CATS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join(''); $('cr-cat').innerHTML = '<option value="oout">支出</option><option value="oin">収入</option><option value="rep">返済</option>'; $('ci-date').value = t0;
@@ -2997,6 +3382,14 @@ details.inner>summary{font:500 14px var(--font-ui)}
   setTimeout(function () { if (state.kind === 'pending' && !(window.claude && typeof window.claude.use === 'function')) startLocal(); }, 2500);
   /* ---------- 給与（パスワードで開く） ---------- */
   var SAL_HASH = '747ad1db126a954a4c23ad79aa71eef66768ece8f664d810921017c812f5acaf';
+  /* 給与：保存データに入れた鍵（ソルト付き PBKDF2）で照合する。まだ鍵がないときだけ、以前の SHA-256 で照合する */
+  function salPayload(rows) { var o = { rows: rows }; if (state.salary.lock) o.lock = state.salary.lock; return o; }
+  var hex = function (u8) { return Array.from(u8).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); };
+  async function pbkdf2hex(pw, saltHex, iter) {
+    var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    var salt = new Uint8Array(saltHex.match(/../g).map(function (h) { return parseInt(h, 16); }));
+    return hex(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, key, 256)));
+  }
   async function sha256hex(t) {
     var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
     return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
@@ -3025,11 +3418,12 @@ details.inner>summary{font:500 14px var(--font-ui)}
     var box = $('sal-body'); if (!box) return;
     if (!force && state.sal.edit && box.querySelector('#sal-ed')) return; /* 入力中は描き直さない */
     if (!state.sal.open) {
-      box.innerHTML = '<p class="hint" style="margin-top:8px">パスワードを入れると表示します。</p><form class="sal-lock" id="sal-lockform" novalidate><input id="sal-pw" type="password" inputmode="numeric" autocomplete="off" aria-label="パスワード"><button type="submit" class="addbtn">開く</button></form><p id="sal-msg" class="msg' + (state.sal.msg ? ' err' : '') + '" role="status">' + esc(state.sal.msg) + '</p>';
+      box.innerHTML = '<p class="hint" style="margin-top:8px">パスワードを入れると表示します。</p><form class="sal-lock" id="sal-lockform" novalidate><input id="sal-pw" type="password"' + (state.salary.lock ? '' : ' inputmode="numeric"') + ' autocomplete="off" aria-label="パスワード"><button type="submit" class="addbtn">開く</button></form><p id="sal-msg" class="msg' + (state.sal.msg ? ' err' : '') + '" role="status">' + esc(state.sal.msg) + '</p>';
       return;
     }
     var rows = salRows(), minY = rows.length ? rows[rows.length - 1].year : 0;
-    var html = '<div class="sal-top">' + (state.sal.edit ? '' : '<button type="button" class="lnk" data-saladd="1">＋ 年を追加</button>') + '<button type="button" class="lnk" data-sallock="1">閉じる（ロック）</button></div>';
+    var html = (state.salary.lock ? '' : '<div class="note" style="margin-top:8px"><p style="margin:0">ロックを強くするため、新しいパスワードを決めてください（6文字以上。数字だけでなく英字もまぜると安全です）。決めたあとは、今までのパスワードでは開けなくなります。</p><form id="sal-newform" novalidate class="sal-lock"><input id="sal-new" type="password" autocomplete="new-password" aria-label="新しいパスワード" placeholder="新しいパスワード"><button type="submit" class="addbtn">決める</button></form></div>') +
+      '<div class="sal-top">' + (state.sal.edit ? '' : '<button type="button" class="lnk" data-saladd="1">＋ 年を追加</button>') + '<button type="button" class="lnk" data-sallock="1">閉じる（ロック）</button></div>';
     if (state.sal.edit === '__new') html += salEditor(null);
     html += rows.length ? rows.map(function (r) {
       if (state.sal.edit === r.id) return '<div class="sal-row"><div class="sal-h"><span>' + (r.year - minY + 1) + '年目：' + r.year + '年</span></div>' + salEditor(r) + '</div>';
@@ -3042,12 +3436,30 @@ details.inner>summary{font:500 14px var(--font-ui)}
     html += '<p id="sal-msg" class="msg' + (/でき|入れて|すでに/.test(state.sal.msg) ? ' err' : '') + '" role="status">' + esc(state.sal.msg) + '</p>';
     box.innerHTML = html;
   }
+  /* 新しいパスワードを決める：ランダムなソルトと PBKDF2（31万回）で鍵を作り、給与データと一緒に保存する */
+  $('sal-body').addEventListener('submit', async function (e) {
+    if (e.target.id !== 'sal-newform') return;
+    e.preventDefault();
+    if (!state.sal.open || !backend || !backend.saveSalary) return;
+    var pw = $('sal-new').value;
+    if (pw.length < 6) { state.sal.msg = 'パスワードは6文字以上で入れてください。'; renderSal(true); return; }
+    try {
+      var salt = hex(crypto.getRandomValues(new Uint8Array(16))), iter = 310000, h = await pbkdf2hex(pw, salt, iter);
+      var lock = { s: salt, i: iter, h: h }, body = { rows: state.salary.rows, lock: lock };
+      await backend.saveSalary(body);
+      state.salary = cleanSalary(body); state.sal.msg = '新しいパスワードにしました。次からはこのパスワードで開きます。';
+    } catch (er) { state.sal.msg = '保存できませんでした。'; }
+    renderSal(true);
+  });
   $('sal-body').addEventListener('submit', async function (e) {
     if (e.target.id !== 'sal-lockform') return;
     e.preventDefault();
-    var pw = $('sal-pw').value.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).trim(), ok = false;
-    try { ok = (await sha256hex(pw)) === SAL_HASH; } catch (er) { state.sal.msg = 'この画面では開けませんでした。'; renderSal(true); return; }
-    if (!ok) { state.sal.msg = 'パスワードが違います。'; renderSal(true); var f = $('sal-pw'); if (f) f.focus(); return; }
+    var pw = $('sal-pw').value.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).trim(), ok = false, lk = state.salary.lock;
+    /* 続けて間違えたら少し待たせる（総当たりを遅くする） */
+    if (state.salWait && Date.now() < state.salWait) { state.sal.msg = 'しばらく待ってから、もう一度お試しください。'; renderSal(true); return; }
+    try { ok = lk ? (await pbkdf2hex(pw, lk.s, lk.i)) === lk.h : (await sha256hex(pw)) === SAL_HASH; } catch (er) { state.sal.msg = 'この画面では開けませんでした。'; renderSal(true); return; }
+    if (!ok) { state.salFail = (state.salFail || 0) + 1; if (state.salFail >= 5) { state.salWait = Date.now() + 30000; state.salFail = 0; } state.sal.msg = 'パスワードが違います。'; renderSal(true); var f = $('sal-pw'); if (f) f.focus(); return; }
+    state.salFail = 0;
     state.sal = { open: true, edit: '', msg: '', arm: '' }; renderSal(true);
   });
   $('sal-body').addEventListener('click', async function (e) {
@@ -3063,7 +3475,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
       if (state.sal.arm !== d.saldel) { state.sal.arm = d.saldel; renderSal(true); return; }
       rows = rows.filter(function (r) { return r.id !== d.saldel; });
     } else if (d.salsave) {
-      var yv = parseAmount($('se-year').value).value;
+      var yv = /[.．]/.test($('se-year').value) ? NaN : parseAmount($('se-year').value).value;
       if (!(yv >= 1950 && yv <= 2200)) { state.sal.msg = '年を西暦（例：2026）で入れてください。'; var keep = { y: $('se-year').value, a: $('se-annual').value, b: $('se-base').value, c: $('se-bonus').value, i: $('se-infl').value }; renderSal(true); $('se-year').value = keep.y; $('se-annual').value = keep.a; $('se-base').value = keep.b; $('se-bonus').value = keep.c; $('se-infl').value = keep.i; return; }
       if (rows.some(function (r) { return r.year === yv && r.id !== state.sal.edit; })) { state.sal.msg = yv + '年はすでにあります。'; $('sal-msg').textContent = state.sal.msg; $('sal-msg').className = 'msg err'; return; }
       var amt = function (id) { var p = parseAmount($(id).value); return isNaN(p.value) ? null : p.value; };
@@ -3071,19 +3483,18 @@ details.inner>summary{font:500 14px var(--font-ui)}
       if (state.sal.edit === '__new') rows.push(rec); else rows = rows.map(function (r) { return r.id === rec.id ? rec : r; });
     } else return;
     t.disabled = true;
-    try { await backend.saveSalary({ rows: rows }); if (state.kind === 'db') state.salary = cleanSalary({ rows: rows }); state.sal.edit = ''; state.sal.arm = ''; state.sal.msg = d.saldel ? '削除しました。' : '保存しました。'; }
+    try { await backend.saveSalary(salPayload(rows)); if (state.kind === 'db') state.salary = cleanSalary(salPayload(rows)); state.sal.edit = ''; state.sal.arm = ''; state.sal.msg = d.saldel ? '削除しました。' : '保存しました。'; }
     catch (er) { state.sal.msg = '保存できませんでした。'; t.disabled = false; return renderSal(false) || ($('sal-msg') && ($('sal-msg').textContent = state.sal.msg, $('sal-msg').className = 'msg err')); }
     renderSal(true);
   });
   /* 別のアプリに切り替えたら、給与は自動でロック */
   document.addEventListener('visibilitychange', function () { if (document.hidden && state.sal.open) salLock(); });
   $('sal-card').addEventListener('toggle', function () { if (!this.open && state.sal.open) salLock(); else renderSal(false); });
+  /* 検算テスト用：手元（127.0.0.1 / localhost）で開いたときだけ計算関数を出す。Claude上の公開版では何もしない */
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__pnl = { state: state, parseAmount: parseAmount, loanSchedule: loanSchedule, recBase: recBase, nextOccM: nextOccM, cash: function () { return computeCash(view()); }, goal: function () { var v = view(), x = gset(compute(v.entries), v); return goal(x.c, x.v); } };
   initStorage();
 })();
 </script>
-
-
-
 <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }</script>
 </body>
 </html>

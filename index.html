@@ -94,10 +94,10 @@ h1{font:600 20px var(--font-head);letter-spacing:.06em}
 .autobk{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 
 /* ---------- layout ---------- */
-.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"pfilter" "psum" "stats" "hero" "pace" "daily" "pcal" "history" "settings"}
+.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"pfilter" "hero" "stats" "psum" "pace" "daily" "pcal" "history" "settings"}
 #hero{grid-area:hero} #stats{grid-area:stats} #pace{grid-area:pace} #chart-daily{grid-area:daily} #history{grid-area:history} #p-cal{grid-area:pcal} #settings{grid-area:settings} #p-sum{grid-area:psum} #p-filter{grid-area:pfilter}
 @media (min-width:900px){
-  .layout{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pfilter pfilter" "psum hero" "pcal pcal" "pace daily" "stats history" "settings history";align-items:start}
+  .layout{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pfilter pfilter" "hero psum" "pcal pcal" "pace daily" "stats history" "settings history";align-items:start}
 }
 /* 区分の絞り込み：ページ全体に効く。スクロールしても上に残す */
 #p-filter{position:sticky;top:0;z-index:7;background:var(--bg);padding:max(8px, env(safe-area-inset-top, 0px)) 0 8px;margin:-8px 0 -8px}

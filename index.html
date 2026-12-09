@@ -1963,7 +1963,13 @@ details.inner>summary{font:500 14px var(--font-ui)}
     var tKey = today < cf.start ? cf.start : today, tDay = days[tKey];
     var prevEnd = endOfMonth(addMonths(cf.selM, -1)), selEnd = endOfMonth(cf.selM);
     var endDay = days[selEnd < cf.start ? cf.start : selEnd];
-    var lns = cf.src.loans.filter(function (L) { return !(L.payment > 0 && prevEnd >= cf.start && days[prevEnd] && days[prevEnd].lb[L.id] <= 0); });
+    /* 返済が終わった借入は、終わった月の翌月から予定表に出さない。定期返済のない口座（愛梨・共同口座など）も同じ。
+       ただし、その月に借入や返済の動きがあれば表示する */
+    var lns = cf.src.loans.filter(function (L) {
+      if (!(prevEnd >= cf.start && days[prevEnd] && days[prevEnd].lb[L.id] <= 0)) return true;
+      if (L.payment > 0) return false;
+      return (L.extras || []).some(function (x) { return x.date.slice(0, 7) === cf.selM; });
+    });
     var hasLoan = lns.length > 0;
     var mFirst = cm + '-01' < cf.start ? cf.start : cm + '-01', mLast = endOfMonth(cm) < cf.start ? cf.start : endOfMonth(cm), mPnl = 0, mRepay = 0;
     for (d = mFirst; d <= mLast; d = addDays(d, 1)) { mPnl += days[d].f.pnl; mRepay += days[d].f.repay; }
@@ -3495,6 +3501,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
   initStorage();
 })();
 </script>
+
 <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }</script>
 </body>
 </html>

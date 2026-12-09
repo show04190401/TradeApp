@@ -3512,8 +3512,8 @@ details.inner>summary{font:500 14px var(--font-ui)}
       return;
     }
     var rows = salRows(), minY = rows.length ? rows[rows.length - 1].year : 0;
-    var html = (state.salary.lock ? '' : '<div class="note" style="margin-top:8px"><p style="margin:0">ロックを強くするため、新しいパスワードを決めてください（6文字以上。数字だけでなく英字もまぜると安全です）。決めたあとは、今までのパスワードでは開けなくなります。</p><form id="sal-newform" novalidate class="sal-lock"><input id="sal-new" type="password" autocomplete="new-password" aria-label="新しいパスワード" placeholder="新しいパスワード"><button type="submit" class="addbtn">決める</button></form></div>') +
-      '<div class="sal-top">' + (state.sal.edit ? '' : '<button type="button" class="lnk" data-saladd="1">＋ 年を追加</button>') + '<button type="button" class="lnk" data-sallock="1">閉じる（ロック）</button></div>';
+    /* 新しいパスワードを決める案内は出さない（今のパスワードのまま使う） */
+    var html = '<div class="sal-top">' + (state.sal.edit ? '' : '<button type="button" class="lnk" data-saladd="1">＋ 年を追加</button>') + '<button type="button" class="lnk" data-sallock="1">閉じる（ロック）</button></div>';
     if (state.sal.edit === '__new') html += salEditor(null);
     html += rows.length ? rows.map(function (r) {
       if (state.sal.edit === r.id) return '<div class="sal-row"><div class="sal-h"><span>' + (r.year - minY + 1) + '年目：' + r.year + '年</span></div>' + salEditor(r) + '</div>';

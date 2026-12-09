@@ -343,7 +343,7 @@ svg{display:block;max-width:100%}
 .top:has(>div>.sr){margin:0;min-height:0}
 
 /* ---------- cash flow ---------- */
-#cash-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"cloans" "ctable" "csubs" "clist"}
+#cash-grid{overflow-anchor:none;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"cloans" "ctable" "csubs" "clist"}
 #c-table{grid-area:ctable} #c-hero{margin-bottom:16px} #c-loans{grid-area:cloans} #c-list{grid-area:clist} #c-budget{grid-area:cbudget} #c-subs{grid-area:csubs}
 @media (min-width:900px){
   #cash-grid{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"csubs clist" "cloans clist" "ctable ctable";align-items:start}
@@ -2478,6 +2478,36 @@ details.inner>summary{font:500 14px var(--font-ui)}
     state.armed = false;
   }
 
+  /* 月を切り替えても、見ていたカードが画面上の同じ位置に残るようにする */
+  function keepCashPos(fn) {
+    var nav = $('c-nav'), grid = $('cash-grid');
+    if (!nav || !grid || state.view !== 'cash') { fn(); return; }
+    var navB = nav.getBoundingClientRect().bottom, anchor = null, top0 = 0;
+    var cards = grid.querySelectorAll(':scope > section');
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i]; if (c.hidden || !c.offsetHeight) continue;
+      var r = c.getBoundingClientRect();
+      if (r.bottom > navB + 8 && (!anchor || r.top < top0)) { anchor = c; top0 = r.top; }
+    }
+    fn();
+    if (!anchor || anchor.hidden || !anchor.offsetHeight) return;
+    var r2 = anchor.getBoundingClientRect(), want = top0;
+    var into = navB - top0, h = r2.height;
+    if (into > h - 48) want = navB - Math.max(0, h - 48);
+    var fix = function () {
+      if (!anchor.isConnected || anchor.hidden) return;
+      var d = anchor.getBoundingClientRect().top - want;
+      if (Math.abs(d) > 0.5) window.scrollBy(0, d);
+    };
+    fix();
+    /* 押したボタンは描き直しで作り直されるので、同じボタンにフォーカスを戻す（iPhoneで画面が飛ばないように） */
+    var ae = document.activeElement;
+    if (!ae || ae === document.body || !ae.isConnected) {
+      var cm = fn.cm != null ? nav.querySelector('[data-cm="' + fn.cm + '"]') : null;
+      if (cm && !cm.disabled) try { cm.focus({ preventScroll: true }); } catch (e) {}
+    }
+    requestAnimationFrame(function () { fix(); setTimeout(fix, 120); });
+  }
   function render() {
     renderSaveState();
     var banner = $('banner');
@@ -3100,7 +3130,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
       var m = t.dataset.cm === '0' ? curMonth() : addMonths(cf.selM, +t.dataset.cm);
       if (m < cf.minM) m = cf.minM;
       if (m > cf.maxM) m = cf.maxM;
-      state.cMonth = m; render(); if (state.formOpen && !state.cEdit && !$('ci-form').hidden) setFormMonth();
+      state.cMonth = m; var rr = function () { render(); }; rr.cm = t.dataset.cm; keepCashPos(rr); if (state.formOpen && !state.cEdit && !$('ci-form').hidden) setFormMonth();
     }
     else if (t.dataset.cday !== undefined) { if (t.dataset.cday) { state.cDay = t.dataset.cday; render(); } }
     else if (t.dataset.closeday !== undefined) { state.cDay = ''; render(); }
@@ -3376,7 +3406,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     var cf = computeCash(view()), m = t.value;
     if (m < cf.minM) m = cf.minM;
     if (m > cf.maxM) m = cf.maxM;
-    state.cMonth = m; render(); if (state.formOpen && !state.cEdit && !$('ci-form').hidden) setFormMonth();
+    state.cMonth = m; keepCashPos(render); if (state.formOpen && !state.cEdit && !$('ci-form').hidden) setFormMonth();
   });
 
   /* ---------- boot ---------- */

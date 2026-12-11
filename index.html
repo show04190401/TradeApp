@@ -132,6 +132,18 @@ h1{font:600 20px var(--font-head);letter-spacing:.06em}
 .pbars .sel-u{stroke:var(--hero-gold);stroke-width:2;stroke-linecap:round}
 .pbars text{fill:var(--hero-muted);font:400 12px var(--font-num)}
 .pbars text.vl{fill:var(--hero-fg);font-weight:500}
+.pline .pl-line{fill:none;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.pline .pl-line.pos{stroke:var(--pos-hero)} .pline .pl-line.neg{stroke:var(--neg-hero)}
+.pline .pl-area{fill:var(--hero-line);opacity:.6}
+.pline .pl-end.pos{fill:var(--pos-hero)} .pline .pl-end.neg{fill:var(--neg-hero)}
+.pline .pl-end{stroke:var(--hero-bg);stroke-width:2}
+.pline .pl-cur{stroke:var(--hero-muted);stroke-width:1;stroke-dasharray:2 3}
+.pline .pl-dot{fill:var(--hero-gold);stroke:var(--hero-bg);stroke-width:2}
+.pline svg{cursor:pointer;touch-action:pan-y}
+.pl-tip{margin:8px 4px 0;font:400 12px var(--font-num);color:var(--hero-muted);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;min-height:20px}
+.pl-tip.on{color:var(--hero-fg)}
+.pl-tip b{font-weight:500}
+.pl-tip span{color:var(--hero-muted)}
 .pcat{margin-top:16px;padding-top:8px;border-top:1px solid var(--hero-line)}
 .pcat button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:3.5em minmax(0,1fr) auto;align-items:center;gap:8px 16px;min-height:44px;font-size:12px;color:var(--hero-muted)}
 .pcat button:focus-visible{outline:2px solid var(--hero-gold);outline-offset:2px;border-radius:4px}
@@ -1524,7 +1536,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     } else if (cur.n) {
       h += '<dl class="kpis k2"><div><dt>1日あたり</dt><dd class="' + cls(cur.sum) + '">' + sgn(Math.round(cur.sum / cur.n)) + '<small>記録した日の平均</small></dd></div><div><dt>最初の記録</dt><dd>' + Object.keys(E).sort()[0].replace(/-/g, '/') + '<small>' + cur.n + '日分</small></dd></div></dl>';
     }
-    h += pBars(per, at, E, el);
+    h += pLine(per, at, E, el);
     if (state.gcat === 'all' && cur.n) {
       var ks = ['stock', 'p', 'other', ''].filter(function (x) { return x in cur.cat; }), mx = Math.max.apply(null, ks.map(function (x) { return Math.abs(cur.cat[x]); }).concat([1]));
       h += '<div class="pcat" aria-label="区分ごとの損益">' + ks.map(function (x) {
@@ -1535,35 +1547,45 @@ details.inner>summary{font:500 14px var(--font-ui)}
     el.innerHTML = h;
     countUp('p-big', cur.sum, sg);
   }
-  /* 直近12期間の棒（日なら14日、月なら12か月、週なら12週、年なら1〜12月、全期間なら年ごと）。棒をタップするとその期間を開く */
-  function pBars(per, at, E, el) {
-    var list = [], t = todayStr(), i;
-    if (per === 'all') {
-      var ys = Object.keys(E).sort(), y0 = ys.length ? +ys[0].slice(0, 4) : +t.slice(0, 4), y1 = +t.slice(0, 4);
-      for (i = Math.max(y0, y1 - 11); i <= y1; i++) list.push({ per: 'year', at: i + '-01-01', s: String(i) });
-    } else if (per === 'year') {
-      for (i = 1; i <= 12; i++) list.push({ per: 'month', at: at.slice(0, 4) + '-' + String(i).padStart(2, '0') + '-01', s: i + '月' });
-    } else {
-      for (i = per === 'day' ? 13 : 11; i >= 0; i--) { var a = shiftAt(per, at, -i); list.push({ per: per, at: a, s: per === 'day' ? md(a) : per === 'week' ? md(mondayOf(a)) : (+a.slice(5, 7)) + '月', sel: i === 0 }); }
-    }
-    list.forEach(function (b) { var r = perOf(b.per, b.at); b.v = sumRange(E, r.from, r.to).sum; b.future = r.from > t; b.lab = r.lab; });
-    if (!list.some(function (b) { return b.v; })) return '';
-    var W = Math.max(260, Math.floor((el.clientWidth || 360) - 40)), H = 132, mt = 20, mb = 22, ph = H - mt - mb, n = list.length, slot = W / n, bw = Math.min(24, slot * 0.62);
-    var lo = Math.min.apply(null, [0].concat(list.map(function (b) { return b.v; }))), hi = Math.max.apply(null, [0].concat(list.map(function (b) { return b.v; })));
+  /* 期間の累積損益の線グラフ（その期間の損益を日ごとに足し上げる。日表示のときは、その日までの直近14日） */
+  var pLineData = null;
+  function pLine(per, at, E, el) {
+    var t = todayStr(), r = perOf(per, at), keys = Object.keys(E).sort();
+    var from = per === 'day' ? addDays(at, -13) : per === 'all' ? (keys[0] || t) : r.from;
+    var to = r.to < t ? r.to : t;
+    if (!keys.length || from > to) return '';
+    var days = [], cum = 0, any = false, d;
+    for (d = from; d <= to; d = addDays(d, 1)) { var v = E[d] ? E[d].pnl : 0; if (E[d]) any = true; cum += v; days.push({ d: d, v: v, c: cum, rec: !!E[d] }); }
+    if (!any) return '';
+    var W = Math.max(260, Math.floor((el.clientWidth || 360) - 40)), H = 140, mt = 16, mb = 24, ml = 4, mr = 4, ph = H - mt - mb, n = days.length;
+    var lo = Math.min(0, Math.min.apply(null, days.map(function (x) { return x.c; }))), hi = Math.max(0, Math.max.apply(null, days.map(function (x) { return x.c; })));
     if (hi === lo) hi = lo + 1;
-    var Y = function (v) { return mt + (hi - v) / (hi - lo) * ph; }, y0z = Y(0), every = slot < 34 ? 2 : 1, g = '';
-    g += '<line class="zero" x1="0" x2="' + W + '" y1="' + y0z.toFixed(1) + '" y2="' + y0z.toFixed(1) + '"/>';
-    list.forEach(function (b, k) {
-      var x = slot * k + (slot - bw) / 2, yy = Y(b.v), top = Math.min(yy, y0z), hh = Math.max(b.v ? 2 : 0, Math.abs(yy - y0z)), cx = slot * k + slot / 2;
-      var showLab = b.sel || (n - 1 - k) % every === 0;
-      g += '<g class="pb' + (b.sel ? ' sel' : '') + '" role="button" tabindex="0" data-pgo="' + b.per + '|' + b.at + '" aria-label="' + b.lab + ' ' + sgn(b.v) + '">' +
-        '<rect class="hit" x="' + (slot * k + 1).toFixed(1) + '" y="0" width="' + (slot - 2).toFixed(1) + '" height="' + H + '" rx="6"/>' +
-        (b.future ? '' : '<rect class="v ' + (b.v >= 0 ? 'pos' : 'neg') + '" x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="2"/>') +
-        (showLab ? '<text x="' + cx.toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + b.s + '</text>' : '') +
-        (b.sel ? '<line class="sel-u" x1="' + (cx - 8).toFixed(1) + '" x2="' + (cx + 8).toFixed(1) + '" y1="' + (H - mb + 4) + '" y2="' + (H - mb + 4) + '"/>' : '') + '</g>';
-    });
-    return '<div class="pbars"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-label="' + (per === 'all' ? '年ごと' : per === 'year' ? '月ごと' : (per === 'day' ? '直近14日' : '直近12' + (per === 'week' ? '週' : 'か月'))) + 'の損益の棒グラフ。棒を押すとその期間を表示します">' + g + '</svg></div>';
+    var X = function (i) { return ml + (n === 1 ? (W - ml - mr) / 2 : i / (n - 1) * (W - ml - mr)); }, Y = function (v) { return mt + (hi - v) / (hi - lo) * ph; }, yz = Y(0);
+    var pts = days.map(function (x, i) { return X(i).toFixed(1) + ',' + Y(x.c).toFixed(1); });
+    var last = days[n - 1], tone = last.c >= 0 ? 'pos' : 'neg';
+    var g = '<line class="zero" x1="0" x2="' + W + '" y1="' + yz.toFixed(1) + '" y2="' + yz.toFixed(1) + '"/>' +
+      '<path class="pl-area" d="M' + X(0).toFixed(1) + ',' + yz.toFixed(1) + ' L' + pts.join(' L') + ' L' + X(n - 1).toFixed(1) + ',' + yz.toFixed(1) + 'Z"/>' +
+      '<path class="pl-line ' + tone + '" d="M' + pts.join(' L') + '"/>' +
+      '<circle class="pl-end ' + tone + '" cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(last.c).toFixed(1) + '" r="4"/>' +
+      '<text x="' + ml + '" y="' + (H - 6) + '" text-anchor="start">' + md(from) + '</text>' +
+      (n > 1 ? '<text x="' + (W - mr) + '" y="' + (H - 6) + '" text-anchor="end">' + md(to) + '</text>' : '') +
+      '<line class="pl-cur" id="pl-cur" x1="0" x2="0" y1="' + mt + '" y2="' + (H - mb) + '" visibility="hidden"/><circle class="pl-dot" id="pl-dot" r="4" cx="0" cy="0" visibility="hidden"/>';
+    pLineData = { days: days, X: X, Y: Y, W: W };
+    return '<div class="pbars pline"><svg id="pl-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + md(from) + '〜' + md(to) + 'の累積損益の線グラフ。最後は' + sgn(last.c) + '">' + g + '</svg>' +
+      '<p class="pl-tip" id="pl-tip" aria-live="polite">グラフを押すと、その日までの累積を表示します</p></div>';
   }
+  function plPick(e) {
+    var svg = e.target.closest && e.target.closest('#pl-svg'); if (!svg || !pLineData) return;
+    var rc = svg.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * pLineData.W, D = pLineData.days, best = 0, bd = 1e9;
+    D.forEach(function (o, i) { var dd = Math.abs(pLineData.X(i) - x); if (dd < bd) { bd = dd; best = i; } });
+    var o = D[best], cx = pLineData.X(best).toFixed(1), cy = pLineData.Y(o.c).toFixed(1), c = $('pl-cur'), dt = $('pl-dot'), tp = $('pl-tip');
+    c.setAttribute('x1', cx); c.setAttribute('x2', cx); c.setAttribute('visibility', 'visible');
+    dt.setAttribute('cx', cx); dt.setAttribute('cy', cy); dt.setAttribute('visibility', 'visible');
+    tp.classList.add('on');
+    tp.innerHTML = md(o.d) + '（' + WD[dow(o.d)] + '）まで <b class="' + cls(o.c) + '">' + sgn(o.c) + '</b>' + (o.rec ? '<span>この日 ' + sgn(o.v) + '</span>' : '<span>この日 記録なし</span>');
+  }
+  document.addEventListener('click', plPick);
+  document.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') plPick(e); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-per],[data-pshift],[data-pgo]'); if (!b) return;
     var t = todayStr();

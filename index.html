@@ -94,10 +94,10 @@ h1{font:600 20px var(--font-head);letter-spacing:.06em}
 .autobk{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 
 /* ---------- layout ---------- */
-.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"pfilter" "hero" "stats" "psum" "pace" "daily" "pcal" "history" "settings"}
+.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"pfilter" "hero" "stats" "psum" "pace" "history" "settings"}
 #hero{grid-area:hero} #stats{grid-area:stats} #pace{grid-area:pace} #chart-daily{grid-area:daily} #history{grid-area:history} #p-cal{grid-area:pcal} #settings{grid-area:settings} #p-sum{grid-area:psum} #p-filter{grid-area:pfilter}
 @media (min-width:900px){
-  .layout{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pfilter pfilter" "hero psum" "pcal pcal" "pace daily" "stats history" "settings history";align-items:start}
+  .layout{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pfilter pfilter" "hero psum" "pace pace" "stats history" "settings history";align-items:start}
 }
 /* 区分の絞り込み：ページ全体に効く。スクロールしても上に残す */
 #p-filter{position:sticky;top:0;z-index:7;background:var(--bg);padding:max(8px, env(safe-area-inset-top, 0px)) 0 8px;margin:-8px 0 -8px}
@@ -560,6 +560,8 @@ html.lock .fab,html.daysheet .fab{opacity:0;pointer-events:none}
 .cal-d.cal-x{cursor:default;opacity:.4}
 .cal-d.today{background:var(--gold-soft);border-radius:var(--rs)}
 .cal-d.sel{box-shadow:inset 0 0 0 1.5px var(--gold-fill);border-radius:var(--rs)}
+.pcal-in{margin-top:24px;padding-top:8px;border-top:1px solid var(--line)}
+.pcal-h{margin:16px 0 0}
 .pcnav{margin:16px auto 0;width:max-content;max-width:100%;box-shadow:none;background:var(--surface-2)}
 .pcal-day{margin-top:16px;padding-top:8px;border-top:1px solid var(--line)}
 .cal-sum dd small{font:400 12px var(--font-ui)}
@@ -647,11 +649,10 @@ details.inner>summary{font:500 14px var(--font-ui)}
   <div class="layout view" id="view-pnl">
     <div id="p-filter"></div>
     <section class="card hero" id="p-sum" aria-live="polite"></section>
-    <section class="card" id="p-cal"></section>
     <section class="card hero goal" id="hero" aria-live="polite"></section>
     <section class="stats" id="stats" aria-label="期間別の損益"></section>
     <section class="card" id="pace"></section>
-    <section class="card" id="chart-daily"></section>
+    <section class="card" id="chart-daily" hidden></section>
 
     <section class="card" id="history"></section>
       <details class="card" id="settings">
@@ -1631,7 +1632,11 @@ details.inner>summary{font:500 14px var(--font-ui)}
       '<div class="cfhead"><h2>' + foldBtn('pace', '累積損益と目標ペース') + '</h2><span class="sub">' + periodLab() + '</span></div>' +
       '<div class="legend"><span><i class="sw"></i>累積損益' + glab + '</span><span><i class="sw dash"></i>目標ペース（全体の目標）</span></div>' +
       '<div class="chartbox">' + (gcc.dates.length ? chartCum(gcc, w) + '<p class="ctip" aria-live="polite">グラフを押すと、その日の金額を表示します</p>' : '<p class="empty">' + (gc !== 'all' ? (s.targetFrom ? md(s.targetFrom) + ' 以降の' : '') + catName(gc) + 'の記録がまだありません。' : periodLab() + ' の記録はまだありません。') + '</p>') + '</div>';
-    $('chart-daily').innerHTML =
+    /* 日々の損益の棒グラフは出さない。損益カレンダーは累積損益のカードの中に入れる */
+    el.insertAdjacentHTML('beforeend', '<div id="p-cal" class="pcal-in"></div>');
+    renderPCal(v);
+    $('chart-daily').hidden = true;
+    if (false) $('chart-daily').innerHTML =
       '<div class="cfhead"><h2>' + foldBtn('daily', '日々の損益' + glab) + '</h2><span class="sub">' + periodLab() + (dc.dates.length > 30 ? '・直近30日' : '') + '</span></div>' +
       '<div class="chartbox">' + (dc.dates.length ? chartDaily(dc, { entries: de }, w) + '<p class="ctip" aria-live="polite">棒を押すと、その日の金額を表示します</p>' : '<p class="empty">' + periodLab() + ' の' + (gc === 'all' ? '' : catName(gc) + 'の') + '記録はまだありません。</p>') + '</div>';
     $('pace').classList.toggle('collapsed', !!state.fold.pace); $('chart-daily').classList.toggle('collapsed', !!state.fold.daily);
@@ -1673,12 +1678,11 @@ details.inner>summary{font:500 14px var(--font-ui)}
         '<button type="button" class="btn ghost" data-pcadd="' + sel + '">この日に記録する</button></div>';
     }
     var mLab = m.slice(0, 4) + '年' + (+m.slice(5)) + '月';
-    el.innerHTML = '<div class="cfhead"><h2>' + foldBtn('pcal', '損益カレンダー') + '</h2></div>' +
+    el.innerHTML = '<h3 class="subh pcal-h">損益カレンダー</h3>' +
       '<div class="mnav pcnav"><button type="button" class="tdy" data-pcm="0"' + (m === cm ? ' disabled' : '') + '>今月</button><button type="button" data-pcm="-1" aria-label="前の月">' + IC.left + '</button><span class="mlab">' + mLab + '</span><button type="button" data-pcm="1" aria-label="次の月">' + IC.right + '</button></div>' +
       '<dl class="cal-sum"><div><dt>' + (+m.slice(5)) + '月の損益' + (cLab ? '（' + cLab + '）' : '') + '</dt><dd class="' + cls(tot) + '">' + (n ? sgn(tot) : '—') + '</dd></div><div><dt>勝ち負け</dt><dd>' + w + '勝' + l + '敗<small class="muted"> 記録' + n + '日</small></dd></div></dl>' +
       '<div class="cal" role="grid" aria-label="' + mLab + 'の損益カレンダー"><div class="cal-h">' + WD.map(function (x, i) { return '<span class="' + (i === 0 ? 'sun' : i === 6 ? 'sat' : '') + '">' + x + '</span>'; }).join('') + '</div><div class="cal-g">' + cells + '</div></div>' +
       detail + '<p class="cal-note">1万円以上は「万」で表示します。日付をタップすると、その日の内訳を表示します。</p>';
-    el.classList.toggle('collapsed', !!state.fold.pcal);
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-pcm],[data-pcday],[data-pcadd]'); if (!b) return;

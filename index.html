@@ -654,7 +654,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
 
   <div class="layout view" id="view-pnl">
     <div id="p-filter"></div>
-    <section class="card hero" id="p-sum" aria-live="polite"></section>
+    <section class="card hero goal" id="p-sum" aria-live="polite"></section>
     <section class="stats" id="stats" aria-label="期間別の損益"></section>
     <section class="card" id="pace"></section>
     <section class="card" id="chart-daily" hidden></section>
@@ -1517,6 +1517,12 @@ details.inner>summary{font:500 14px var(--font-ui)}
     return s;
   }
   function renderPSum(fv) {
+    /* 期間の損益（日・週・月・年・全期間）は出さない。このカードは目標の達成状況だけ */
+    if ($('p-sum')) {
+      $('p-sum').innerHTML = '<div id="hero" aria-live="polite"></div>';
+      if (state.loaded) { var hv0 = view(); renderHero(compute(hv0.entries), hv0); }
+      return;
+    }
     var el = $('p-sum'), E = fv.entries, t = todayStr(), per = state.per, at = state.pAt || t;
     var P = perOf(per, at), cur = sumRange(E, P.from, P.to), live = t >= P.from && t <= P.to, cl = catName(state.gcat);
     var sg = function (n) { return '<span class="' + cls(n) + '">' + (n > 0 ? '+' : n < 0 ? '−' : '') + yb(n) + '</span>'; };

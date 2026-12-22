@@ -566,8 +566,8 @@ html.lock .fab,html.daysheet .fab{opacity:0;pointer-events:none}
 .cal-d.inr{background:var(--gold-soft);border-radius:0}
 .cal-d.inr.r0{border-radius:var(--rs) 0 0 var(--rs)} .cal-d.inr.r1{border-radius:0 var(--rs) var(--rs) 0} .cal-d.inr.r0.r1{border-radius:var(--rs)}
 .rng-sub{margin:0 0 8px;font-size:12px;color:var(--muted)}
-.pcal-in{margin-top:24px;padding-top:8px;border-top:1px solid var(--line)}
-.pcal-h{margin:16px 0 0}
+.pace-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.pace-h .subh{margin:0}
 .pcnav{margin:16px auto 0;width:max-content;max-width:100%;box-shadow:none;background:var(--surface-2)}
 .pcal-day{margin-top:16px;padding-top:8px;border-top:1px solid var(--line)}
 .cal-sum dd small{font:400 12px var(--font-ui)}
@@ -1637,11 +1637,13 @@ details.inner>summary{font:500 14px var(--font-ui)}
     var ge = catEntries(gs.v.entries, gc), gcc = compute(ge);
     var de = ge, dc = gcc; /* 日々の損益も、今回の目標期間で表示する */
     el.innerHTML =
-      '<div class="cfhead"><h2>' + foldBtn('pace', '累積損益と目標ペース') + '</h2><span class="sub">' + periodLab() + '</span></div>' +
+      /* カードの一番上は損益カレンダー、その下に累積損益と目標ペース */
+      '<div class="cfhead"><h2>' + foldBtn('pace', '損益カレンダー') + '</h2></div>' +
+      '<div id="p-cal" class="pcal-in"></div>' +
+      '<div class="pace-h"><h3 class="subh">累積損益と目標ペース</h3><span class="sub">' + periodLab() + '</span></div>' +
       '<div class="legend"><span><i class="sw"></i>累積損益' + glab + '</span><span><i class="sw dash"></i>目標ペース（全体の目標）</span></div>' +
       '<div class="chartbox">' + (gcc.dates.length ? chartCum(gcc, w) + '<p class="ctip" aria-live="polite">グラフを押すと、その日の金額を表示します</p>' : '<p class="empty">' + (gc !== 'all' ? (s.targetFrom ? md(s.targetFrom) + ' 以降の' : '') + catName(gc) + 'の記録がまだありません。' : periodLab() + ' の記録はまだありません。') + '</p>') + '</div>';
     /* 日々の損益の棒グラフは出さない。損益カレンダーは累積損益のカードの中に入れる */
-    el.insertAdjacentHTML('beforeend', '<div id="p-cal" class="pcal-in"></div>');
     renderPCal(v);
     $('chart-daily').hidden = true;
     if (false) $('chart-daily').innerHTML =
@@ -1694,7 +1696,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
         '<button type="button" class="btn ghost" data-pcadd="' + sel + '">この日に記録する</button></div>';
     }
     var mLab = m.slice(0, 4) + '年' + (+m.slice(5)) + '月';
-    el.innerHTML = '<h3 class="subh pcal-h">損益カレンダー</h3>' +
+    el.innerHTML =
       '<div class="mnav pcnav"><button type="button" class="tdy" data-pcm="0"' + (m === cm ? ' disabled' : '') + '>今月</button><button type="button" data-pcm="-1" aria-label="前の月">' + IC.left + '</button><span class="mlab">' + mLab + '</span><button type="button" data-pcm="1" aria-label="次の月">' + IC.right + '</button></div>' +
       '<dl class="cal-sum"><div><dt>' + (+m.slice(5)) + '月の損益' + (cLab ? '（' + cLab + '）' : '') + '</dt><dd class="' + cls(tot) + '">' + (n ? sgn(tot) : '—') + '</dd></div><div><dt>勝ち負け</dt><dd>' + w + '勝' + l + '敗<small class="muted"> 記録' + n + '日</small></dd></div></dl>' +
       '<div class="cal" role="grid" aria-label="' + mLab + 'の損益カレンダー"><div class="cal-h">' + WD.map(function (x, i) { return '<span class="' + (i === 0 ? 'sun' : i === 6 ? 'sat' : '') + '">' + x + '</span>'; }).join('') + '</div><div class="cal-g">' + cells + '</div></div>' +

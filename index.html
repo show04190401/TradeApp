@@ -560,6 +560,9 @@ html.lock .fab,html.daysheet .fab{opacity:0;pointer-events:none}
 .cal-d.cal-x{cursor:default;opacity:.4}
 .cal-d.today{background:var(--gold-soft);border-radius:var(--rs)}
 .cal-d.sel{box-shadow:inset 0 0 0 1.5px var(--gold-fill);border-radius:var(--rs)}
+.cal-d.inr{background:var(--gold-soft);border-radius:0}
+.cal-d.inr.r0{border-radius:var(--rs) 0 0 var(--rs)} .cal-d.inr.r1{border-radius:0 var(--rs) var(--rs) 0} .cal-d.inr.r0.r1{border-radius:var(--rs)}
+.rng-sub{margin:0 0 8px;font-size:12px;color:var(--muted)}
 .pcal-in{margin-top:24px;padding-top:8px;border-top:1px solid var(--line)}
 .pcal-h{margin:16px 0 0}
 .pcnav{margin:16px auto 0;width:max-content;max-width:100%;box-shadow:none;background:var(--surface-2)}
@@ -1003,7 +1006,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
   var state = {
     entries: {}, settings: { targetAmount: DEFAULTS.targetAmount, targetDate: DEFAULTS.targetDate, targetFrom: DEFAULTS.targetFrom, history: [], excludeHolidays: true, saved: false },
     cash: { startDate: null, opening: 0, items: {}, recurring: [], loans: [], budgets: {}, saved: false }, view: 'pnl', cMonth: null, cDay: '', cEdit: null, lEdit: '', lMsg: '', lOpen: {}, oEdit: false, oMsg: '', fold: { loans: true, list: true }, gOpen: {}, dOpen: {}, gEdit: '', gMsg: '', pOpen: {}, pEdit: null, rEdit: '', rMsg: '', formOpen: false, formMode: 'one', crLoan: '__new', ciLoan: '', armKey: '', armT2: 0,
-    gcat: 'all', pcM: '', pcSel: '', /* 開き直したときは、区分はいつも「全体」から */
+    gcat: 'all', pcM: '', pcSel: '', pcEnd: '', /* 開き直したときは、区分はいつも「全体」から */
     hq: { q: '', from: '', to: '', min: '' }, hOpen: false, bEdit: false, bMsg: '',
     cfOnly: (function () { try { return localStorage.getItem('pnl-notebook-cfonly') === '1'; } catch (e) { return false; } })(),
     per: (function () { try { var p = localStorage.getItem('pnl-notebook-per'); return /^(day|week|month|year|all)$/.test(p) ? p : 'month'; } catch (e) { return 'month'; } })(), pAt: '',
@@ -1537,7 +1540,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     } else if (cur.n) {
       h += '<dl class="kpis k2"><div><dt>1日あたり</dt><dd class="' + cls(cur.sum) + '">' + sgn(Math.round(cur.sum / cur.n)) + '<small>記録した日の平均</small></dd></div><div><dt>最初の記録</dt><dd>' + Object.keys(E).sort()[0].replace(/-/g, '/') + '<small>' + cur.n + '日分</small></dd></div></dl>';
     }
-    h += pLine(per, at, E, el);
+    /* 期間カードの線グラフは出さない（期間の累積は損益カレンダーで日付を2つ選んで見る） */
     if (state.gcat === 'all' && cur.n) {
       var ks = ['stock', 'p', 'other', ''].filter(function (x) { return x in cur.cat; }), mx = Math.max.apply(null, ks.map(function (x) { return Math.abs(cur.cat[x]); }).concat([1]));
       h += '<div class="pcat" aria-label="区分ごとの損益">' + ks.map(function (x) {
@@ -1664,14 +1667,22 @@ details.inner>summary{font:500 14px var(--font-ui)}
     var cmp = function (n) { var a = Math.abs(Math.round(n)), x = a >= 10000 ? (Math.floor(a / 1000) / 10) + '万' : nf.format(a); return (n < 0 ? '−' : n > 0 ? '+' : '') + x; };
     var src = fview(v).entries, cLab = catName(state.gcat);
     var tot = 0, w = 0, l = 0, n = 0, cells = '';
+    var rA = state.pcSel && state.pcEnd ? (state.pcSel < state.pcEnd ? state.pcSel : state.pcEnd) : '', rB = rA ? (state.pcSel < state.pcEnd ? state.pcEnd : state.pcSel) : '';
     for (var k = 0; k < dow(first); k++) cells += '<div class="cal-d cal-x"></div>';
     for (var d = first; d <= last; d = addDays(d, 1)) {
       var e = src[d], wd = dow(d), has = !!e;
       if (has) { tot += e.pnl; n++; if (e.pnl > 0) w++; else if (e.pnl < 0) l++; }
-      cells += '<button type="button" class="cal-d' + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') + (d === t ? ' today' : '') + (d === state.pcSel ? ' sel' : '') + '" data-pcday="' + d + '" aria-pressed="' + (d === state.pcSel) + '" aria-label="' + md(d) + '（' + WD[wd] + '）' + (has ? ' 損益 ' + sgn(e.pnl) : ' 記録なし') + '"><span class="cal-n">' + (+d.slice(8)) + '</span><span class="cal-v ' + (has ? cls(e.pnl) : '') + '">' + (has ? cmp(e.pnl) : '') + '</span></button>';
+      cells += '<button type="button" class="cal-d' + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') + (d === t ? ' today' : '') + (d === state.pcSel || d === state.pcEnd ? ' sel' : '') + (rA && d >= rA && d <= rB ? ' inr' + (d === rA ? ' r0' : '') + (d === rB ? ' r1' : '') : '') + '" data-pcday="' + d + '" aria-pressed="' + (d === state.pcSel) + '" aria-label="' + md(d) + '（' + WD[wd] + '）' + (has ? ' 損益 ' + sgn(e.pnl) : ' 記録なし') + '"><span class="cal-n">' + (+d.slice(8)) + '</span><span class="cal-v ' + (has ? cls(e.pnl) : '') + '">' + (has ? cmp(e.pnl) : '') + '</span></button>';
     }
-    var sel = state.pcSel && state.pcSel.slice(0, 7) === m ? state.pcSel : '', detail = '';
-    if (sel) {
+    var sel = !rA && state.pcSel && state.pcSel.slice(0, 7) === m ? state.pcSel : '', detail = '';
+    if (rA) {
+      /* 選んだ2日の間（両端を含む）の累積損益 */
+      var rs = sumRange(src, rA, rB), rk = ['stock', 'p', 'other', ''].filter(function (x) { return x in rs.cat; });
+      detail = '<div class="pcal-day pcal-range"><div class="mhead"><span>' + md(rA) + '（' + WD[dow(rA)] + '）〜' + md(rB) + '（' + WD[dow(rB)] + '）の累積' + (cLab ? '（' + cLab + '）' : '') + '</span><span class="n ' + (rs.n ? cls(rs.sum) : '') + '">' + (rs.n ? sgn(rs.sum) : '記録なし') + '</span></div>' +
+        '<p class="rng-sub">' + rs.n + '日記録・' + rs.w + '勝' + rs.l + '敗' + (rs.w + rs.l ? '・勝率' + Math.round(rs.w / (rs.w + rs.l) * 100) + '%' : '') + (rs.n ? '・1日あたり ' + sgn(Math.round(rs.sum / rs.n)) : '') + '</p>' +
+        (rk.length > 1 && !cLab ? rk.map(function (x) { return '<div class="row r3b"><div class="d">' + (PCAT[x] || '区分なし') + '</div><div class="n ' + cls(rs.cat[x]) + '">' + sgn(rs.cat[x]) + '</div><span></span></div>'; }).join('') : '') +
+        '<button type="button" class="btn ghost" data-pcclear="1">期間の選択をやめる</button></div>';
+    } else if (sel) {
       var se = src[sel], its = itemsOf(se);
       detail = '<div class="pcal-day"><div class="mhead"><span>' + dateJp(sel) + '</span><span class="n ' + (se ? cls(se.pnl) : '') + '">' + (se ? sgn(se.pnl) : '記録なし') + '</span></div>' +
         its.map(function (it) { return '<div class="row r3b"><div class="d">' + esc(PCAT[it.cat] || '区分なし') + (it.memo ? '<small>' + esc(it.memo) + '</small>' : '') + '</div><div class="n ' + cls(it.pnl) + '">' + sgn(it.pnl) + '</div><span class="acts"><button type="button" class="lnk" data-edit="' + esc(sel + '|' + it.id) + '">編集</button></span></div>'; }).join('') +
@@ -1682,12 +1693,20 @@ details.inner>summary{font:500 14px var(--font-ui)}
       '<div class="mnav pcnav"><button type="button" class="tdy" data-pcm="0"' + (m === cm ? ' disabled' : '') + '>今月</button><button type="button" data-pcm="-1" aria-label="前の月">' + IC.left + '</button><span class="mlab">' + mLab + '</span><button type="button" data-pcm="1" aria-label="次の月">' + IC.right + '</button></div>' +
       '<dl class="cal-sum"><div><dt>' + (+m.slice(5)) + '月の損益' + (cLab ? '（' + cLab + '）' : '') + '</dt><dd class="' + cls(tot) + '">' + (n ? sgn(tot) : '—') + '</dd></div><div><dt>勝ち負け</dt><dd>' + w + '勝' + l + '敗<small class="muted"> 記録' + n + '日</small></dd></div></dl>' +
       '<div class="cal" role="grid" aria-label="' + mLab + 'の損益カレンダー"><div class="cal-h">' + WD.map(function (x, i) { return '<span class="' + (i === 0 ? 'sun' : i === 6 ? 'sat' : '') + '">' + x + '</span>'; }).join('') + '</div><div class="cal-g">' + cells + '</div></div>' +
-      detail + '<p class="cal-note">1万円以上は「万」で表示します。日付をタップすると、その日の内訳を表示します。</p>';
+      detail + '<p class="cal-note">1万円以上は「万」で表示します。日付を押すとその日の内訳、続けてもう1日押すとその間の累積損益を表示します（月をまたいでも選べます）。</p>';
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-pcm],[data-pcday],[data-pcadd]'); if (!b) return;
-    if (b.dataset.pcm != null) { var cm = curMonth(), m = state.pcM || cm; state.pcM = b.dataset.pcm === '0' ? cm : addMonths(m, +b.dataset.pcm); state.pcSel = ''; renderPCal(view()); }
-    else if (b.dataset.pcday) { state.pcSel = state.pcSel === b.dataset.pcday ? '' : b.dataset.pcday; renderPCal(view()); }
+    var b = e.target.closest && e.target.closest('[data-pcm],[data-pcday],[data-pcadd],[data-pcclear]'); if (!b) return;
+    /* 月を移っても選んだ日は残す（月をまたいだ期間を選べるように） */
+    if (b.dataset.pcm != null) { var cm = curMonth(), m = state.pcM || cm; state.pcM = b.dataset.pcm === '0' ? cm : addMonths(m, +b.dataset.pcm); renderPCal(view()); }
+    else if (b.dataset.pcclear) { state.pcSel = ''; state.pcEnd = ''; renderPCal(view()); }
+    else if (b.dataset.pcday) {
+      var dd0 = b.dataset.pcday;
+      if (!state.pcSel || state.pcEnd) { state.pcSel = dd0; state.pcEnd = ''; }
+      else if (state.pcSel === dd0) state.pcSel = '';
+      else state.pcEnd = dd0;
+      renderPCal(view());
+    }
     else if (b.dataset.pcadd) { var dd = b.dataset.pcadd; rsOpen(); rsPick(state.rsLast && PCAT[state.rsLast] ? state.rsLast : 'stock'); $('f-date').value = dd; updateFormButtons(); }
   });
   function renderHistory(c, v) {

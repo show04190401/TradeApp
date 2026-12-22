@@ -94,10 +94,10 @@ h1{font:600 20px var(--font-head);letter-spacing:.06em}
 .autobk{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 
 /* ---------- layout ---------- */
-.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"pfilter" "hero" "stats" "psum" "pace" "history" "settings"}
+.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"pfilter" "psum" "stats" "pace" "history" "settings"}
 #hero{grid-area:hero} #stats{grid-area:stats} #pace{grid-area:pace} #chart-daily{grid-area:daily} #history{grid-area:history} #p-cal{grid-area:pcal} #settings{grid-area:settings} #p-sum{grid-area:psum} #p-filter{grid-area:pfilter}
 @media (min-width:900px){
-  .layout{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pfilter pfilter" "hero psum" "pace pace" "stats history" "settings history";align-items:start}
+  .layout{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pfilter pfilter" "psum stats" "pace pace" "settings history";align-items:start}
 }
 /* 区分の絞り込み：ページ全体に効く。スクロールしても上に残す */
 #p-filter{position:sticky;top:0;z-index:7;background:var(--bg);padding:max(8px, env(safe-area-inset-top, 0px)) 0 8px;margin:-8px 0 -8px}
@@ -106,6 +106,9 @@ h1{font:600 20px var(--font-head);letter-spacing:.06em}
 /* 目標カードは明るい面に（濃い面は一番上の「期間の損益」だけ） */
 .hero.goal{--hero-bg:var(--surface);--hero-fg:var(--fg);--hero-muted:var(--muted);--hero-line:var(--line);--hero-gold:var(--gold-fill);--pos-hero:var(--pos);--neg-hero:var(--neg)}
 .hero.goal .big{font-size:28px}
+.goal-in{margin-top:24px;padding-top:24px;border-top:1px solid var(--hero-line)}
+.goal-in .big{font-size:28px}
+.goal-in .linkbtn{color:var(--hero-gold);font-size:12px;min-height:44px;padding:0}
 .hero.goal .linkbtn{color:var(--gold);font-size:12px;min-height:44px;padding:0}
 /* 期間の損益 */
 .perrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -652,7 +655,6 @@ details.inner>summary{font:500 14px var(--font-ui)}
   <div class="layout view" id="view-pnl">
     <div id="p-filter"></div>
     <section class="card hero" id="p-sum" aria-live="polite"></section>
-    <section class="card hero goal" id="hero" aria-live="polite"></section>
     <section class="stats" id="stats" aria-label="期間別の損益"></section>
     <section class="card" id="pace"></section>
     <section class="card" id="chart-daily" hidden></section>
@@ -1548,8 +1550,11 @@ details.inner>summary{font:500 14px var(--font-ui)}
         return (x ? '<button type="button" data-gcat="' + x + '" aria-label="' + PCAT[x] + 'だけを表示（' + sgn(n) + '）">' : '<button type="button" disabled>') + '<span>' + (PCAT[x] || '区分なし') + '</span><span class="pcbar"><i class="' + cls(n) + '" style="width:' + w + '%"></i></span><b class="' + cls(n) + '">' + sgn(n) + '</b></button>';
       }).join('') + '</div>';
     }
+    /* 目標（今回の目標の達成状況）は、期間の損益カードの下段にまとめる */
+    h += '<div id="hero" class="goal-in" aria-live="polite"></div>';
     el.innerHTML = h;
     countUp('p-big', cur.sum, sg);
+    if (state.loaded) { var hv = view(); renderHero(compute(hv.entries), hv); }
   }
   /* 期間の累積損益の線グラフ（その期間の損益を日ごとに足し上げる。日表示のときは、その日までの直近14日） */
   var pLineData = null;
@@ -2563,7 +2568,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     renderSaveState();
     var banner = $('banner');
     if (!state.loaded) {
-      $('hero').innerHTML = '<div class="eyebrow"><span>読み込み中…</span></div>';
+      if ($('hero')) $('hero').innerHTML = '<div class="eyebrow"><span>読み込み中…</span></div>';
       $('stats').innerHTML = ''; $('pace').innerHTML = ''; $('chart-daily').innerHTML = ''; $('history').innerHTML = '';
       banner.hidden = true;
       return;

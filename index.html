@@ -397,6 +397,9 @@ svg{display:block;max-width:100%}
 .card.collapsed{padding-top:16px;padding-bottom:16px}
 .cfnav{position:sticky;top:0;z-index:7;background:var(--bg);padding:max(8px, env(safe-area-inset-top, 0px)) 0 8px;margin:-8px 0 8px;display:flex;justify-content:center}
 .cfbot{justify-content:flex-end;margin-top:16px}
+/* 予定表は上の月の切り替えと同じように、スクロールしても画面の上に残す。開いたときは一覧の中だけをスクロールする */
+#c-loans{position:sticky;top:calc(max(8px, env(safe-area-inset-top, 0px)) + 60px);z-index:6;align-self:start}
+#c-loans:not(.collapsed) > .table{max-height:calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px) - 260px);min-height:160px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #c-table{overflow:visible}
 .ltabs{display:flex;gap:8px;flex-wrap:wrap}
 .ltabs button{min-height:44px;padding:0 16px;border-radius:var(--rs);border:1px solid var(--line-2);background:transparent;color:var(--fg);font-weight:400;font-size:14px;cursor:pointer}
@@ -3200,9 +3203,12 @@ details.inner>summary{font:500 14px var(--font-ui)}
   }
   /* 管理を開いたときは、日別資金繰り表の今日の行が画面の上に来るようにする（すべての日付は表示したまま） */
   function scrollToToday() {
-    var r = document.querySelector('#c-table tr.today'), nav = $('c-nav');
+    var r = document.querySelector('#c-table tr.today'), nav = $('c-nav'), ln = $('c-loans');
     if (!r || !r.offsetHeight || $('c-table').classList.contains('collapsed')) return;
-    var top = r.getBoundingClientRect().top - (nav ? nav.getBoundingClientRect().bottom : 0) - 8;
+    var navB = nav ? nav.getBoundingClientRect().bottom : 0;
+    /* 予定表も上に残るので、その下に今日の行が来るようにする */
+    if (ln && !ln.hidden && ln.offsetHeight) navB += ln.offsetHeight + 8;
+    var top = r.getBoundingClientRect().top - navB - 8;
     window.scrollBy(0, top);
   }
 

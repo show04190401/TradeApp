@@ -427,6 +427,8 @@ table.cf{border-collapse:separate;border-spacing:0;width:100%;min-width:max-cont
 .cf thead th.rl{background:var(--surface-2);z-index:3}
 .cf tr.wkend td{background:var(--surface-2)}
 .cf tr.today td{background:var(--gold-soft)}
+.cf tr.pastrow td{text-align:left;padding:0 8px;height:44px;position:static}
+.cf .pastbtn{text-align:left;font-size:12px;font-weight:400;padding:0;position:sticky;left:8px}
 .cf tr.open td{color:var(--muted)}
 .cf tr.open td.rl,.cf tr.tot td.rl{font-weight:500}
 .cf tr.tot td{border-top:1px solid var(--line-2);font-weight:500}
@@ -1007,7 +1009,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
   /* ---------- state ---------- */
   var state = {
     entries: {}, settings: { targetAmount: DEFAULTS.targetAmount, targetDate: DEFAULTS.targetDate, targetFrom: DEFAULTS.targetFrom, history: [], excludeHolidays: true, saved: false },
-    cash: { startDate: null, opening: 0, items: {}, recurring: [], loans: [], budgets: {}, saved: false }, view: 'pnl', cMonth: null, cDay: '', cEdit: null, lEdit: '', lMsg: '', lOpen: {}, oEdit: false, oMsg: '', fold: { loans: true, list: true }, gOpen: {}, dOpen: {}, gEdit: '', gMsg: '', pOpen: {}, pEdit: null, rEdit: '', rMsg: '', formOpen: false, formMode: 'one', crLoan: '__new', ciLoan: '', armKey: '', armT2: 0,
+    cash: { startDate: null, opening: 0, items: {}, recurring: [], loans: [], budgets: {}, saved: false }, view: 'pnl', cMonth: null, cDay: '', cEdit: null, lEdit: '', lMsg: '', lOpen: {}, oEdit: false, oMsg: '', fold: { loans: false, list: true }, cPast: false, gOpen: {}, dOpen: {}, gEdit: '', gMsg: '', pOpen: {}, pEdit: null, rEdit: '', rMsg: '', formOpen: false, formMode: 'one', crLoan: '__new', ciLoan: '', armKey: '', armT2: 0,
     gcat: 'all', pcM: '', pcSel: '', pcEnd: '', /* 開き直したときは、区分はいつも「全体」から */
     hq: { q: '', from: '', to: '', min: '' }, hOpen: false, bEdit: false, bMsg: '',
     cfOnly: (function () { try { return localStorage.getItem('pnl-notebook-cfonly') === '1'; } catch (e) { return false; } })(),
@@ -2080,8 +2082,13 @@ details.inner>summary{font:500 14px var(--font-ui)}
     var body = '<tr class="open"><td class="rl">' + openLabel + '</td><td colspan="3"></td>' + openTd + loanCell(days[from].loanOpen) + '</tr>' +
       (editOpen && state.oEdit ? '<tr class="lined"><td colspan="' + (hasLoan ? 6 : 5) + '"><div class="lint-ed"><label for="o-in">' + openLabel + 'の残高（円）</label><input id="o-in" type="text" inputmode="numeric" autocomplete="off" value="' + (cf.demo && !state.cash.saved ? '' : days[from].open) + '">' +
         '<button type="button" class="lnk" data-osave>保存</button><button type="button" class="lnk" data-ocancel>やめる</button></div>' + (state.oMsg ? '<p class="msg err">' + esc(state.oMsg) + '</p>' : '') + '</td></tr>' : '');
+    /* 今月は今日の行から表示する。過ぎた日はボタンで開く（アプリを開き直すと、また今日からの表示に戻る） */
+    var hidePast = sm === cm && rows[0] < today && rows.indexOf(today) > 0;
+    if (hidePast) body += '<tr class="pastrow"><td colspan="' + (hasLoan ? 6 : 5) + '"><button type="button" class="lnk pastbtn" data-cpast>' +
+      (state.cPast ? md(rows[0]) + '〜' + md(addDays(today, -1)) + 'をたたむ' : md(rows[0]) + '〜' + md(addDays(today, -1)) + 'を表示') + '</button></td></tr>';
     rows.forEach(function (day) {
       var x = days[day], w = dow(day);
+      if (hidePast && !state.cPast && day < today) return;
       if (state.cfOnly && !x.lines.length && day !== today) return;
       body += '<tr class="' + (w === 0 || w === 6 ? 'wkend ' : '') + (day === today ? 'today' : '') + '" data-cday="' + day + '">' +
         '<td class="rl"><button type="button" class="mth" aria-label="' + md(day) + 'の詳細を開く">' + md(day) + '<span class="wd">' + WD[w] + '</span></button></td>' +
@@ -2106,7 +2113,8 @@ details.inner>summary{font:500 14px var(--font-ui)}
     $('c-loans').hidden = !hasLoan;
     if (hasLoan) {
       $('c-loans').innerHTML =
-        '<div class="cfhead"><h2>' + foldBtn('loans', '予定表') + '</h2><span class="sub">' + (+sm.slice(5)) + '月の返済後残高 ' + yen(lns.reduce(function (a, L) { return a + endDay.lb[L.id]; }, 0)) + '</span></div>' +
+        /* 予定表はたたまず、いつも開いておく */
+        '<div class="cfhead"><h2>予定表</h2><span class="sub">' + (+sm.slice(5)) + '月の返済後残高 ' + yen(lns.reduce(function (a, L) { return a + endDay.lb[L.id]; }, 0)) + '</span></div>' +
         '<div class="table">' + lns.map(function (L) {
           var now = endDay.lb[L.id], paid = Math.max(0, Math.min(100, Math.round((1 - now / L.balance) * 100)));
           var sch = loanSchedule(L, cf.start), po = sch.length && sch[sch.length - 1].bal <= 0 ? sch[sch.length - 1].d : null;
@@ -2181,7 +2189,8 @@ details.inner>summary{font:500 14px var(--font-ui)}
     });
     if (lrows) $('c-rec-list').innerHTML = '<div class="table">' + (rr.length ? $('c-rec-list').innerHTML.replace(/^<div class="table">|<\/div>$/g, '') : '') + lrows + '</div>';
     renderSubs(cf); /* 予算の欄は出さない */
-    ['table', 'loans', 'list', 'budget', 'subs'].forEach(function (k) { $('c-' + k).classList.toggle('collapsed', !!state.fold[k]); });
+    ['table', 'list', 'budget', 'subs'].forEach(function (k) { $('c-' + k).classList.toggle('collapsed', !!state.fold[k]); });
+    $('c-loans').classList.remove('collapsed');
     renderDay(cf);
   }
 
@@ -2236,7 +2245,8 @@ details.inner>summary{font:500 14px var(--font-ui)}
     el.innerHTML = h;
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-bedit],[data-bsave],[data-cfonly]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-bedit],[data-bsave],[data-cfonly],[data-cpast]'); if (!b) return;
+    if (b.hasAttribute('data-cpast')) { state.cPast = !state.cPast; render(); return; }
     if (b.hasAttribute('data-cfonly')) { state.cfOnly = !state.cfOnly; try { localStorage.setItem('pnl-notebook-cfonly', state.cfOnly ? '1' : '0'); } catch (er) {} render(); return; }
     if (b.hasAttribute('data-bedit')) { state.bEdit = !state.bEdit; state.bMsg = ''; state.fold.budget = false; render(); return; }
     if (!backend) return;

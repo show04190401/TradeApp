@@ -358,10 +358,10 @@ svg{display:block;max-width:100%}
 .top:has(>div>.sr){margin:0;min-height:0}
 
 /* ---------- cash flow ---------- */
-#cash-grid{overflow-anchor:none;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"cloans" "ctable" "csubs" "clist"}
+#cash-grid{overflow-anchor:none;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"cloans" "ctable" "clist"}
 #c-table{grid-area:ctable} #c-hero{margin-bottom:16px} #c-loans{grid-area:cloans} #c-list{grid-area:clist} #c-budget{grid-area:cbudget} #c-subs{grid-area:csubs}
 @media (min-width:900px){
-  #cash-grid{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"csubs clist" "cloans clist" "ctable ctable";align-items:start}
+  #cash-grid{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cloans clist" "ctable ctable";align-items:start}
 }
 /* 予算と実績 */
 .bud{padding:12px 0;border-top:1px solid var(--line)}
@@ -397,6 +397,9 @@ svg{display:block;max-width:100%}
 .card.collapsed{padding-top:16px;padding-bottom:16px}
 .cfnav{position:sticky;top:0;z-index:7;background:var(--bg);padding:max(8px, env(safe-area-inset-top, 0px)) 0 8px;margin:-8px 0 8px;display:flex;justify-content:center}
 .cfbot{justify-content:flex-end;margin-top:16px}
+.subs-in{margin-top:24px;padding-top:16px;border-top:1px solid var(--line-2)}
+.subs-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.subs-h .subh{margin:0}
 /* 予定表は上の月の切り替えと同じように、スクロールしても画面の上に残す。開いたときは一覧の中だけをスクロールする */
 #c-loans{position:sticky;top:calc(max(8px, env(safe-area-inset-top, 0px)) + 60px);z-index:6;align-self:start}
 #c-loans:not(.collapsed) > .table{max-height:calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px) - 260px);min-height:160px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -693,7 +696,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
     <div class="actrow" id="c-acts"></div>
     <div id="cash-grid">
     <section class="card" id="c-budget" hidden></section><!-- 予算の欄は使わないので出さない（保存済みの予算の金額は消さずに残す） -->
-    <section class="card" id="c-subs"></section>
+    <section class="card" id="c-subs" hidden></section>
     <section class="card" id="c-loans" hidden></section>
     <section class="card" id="c-table"></section>
     <section class="card" id="c-list"></section>
@@ -2214,7 +2217,9 @@ details.inner>summary{font:500 14px var(--font-ui)}
   }
   /* 定期・サブスクの一覧：次の回の日付、月額の合計と年額 */
   function renderSubs(cf) {
-    var el = $('c-subs'), t = cf.today, rows = [], outM = 0, inM = 0;
+    /* 定期・サブスクは「記録」のカードの中（その月の記録の下）に入れる */
+    var host = $('c-list'), t = cf.today, rows = [], outM = 0, inM = 0;
+    var el = { set innerHTML(x) { host.insertAdjacentHTML('beforeend', '<div class="subs-in">' + x + '</div>'); } };
     cf.src.recurring.forEach(function (r) {
       if (r.to && r.to < curMonth()) return;
       var nm = nextOccM(r); if (r.to && nm > r.to) return;
@@ -2229,7 +2234,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
       rows.push({ id: L.id, loan: true, name: L.name + 'の返済', out: true, next: nx.d, amt: nx.pay, sub: '毎月' + L.day + '日' + (loanVia(L) ? '・' + CAT_LABEL[loanVia(L)] + '払い（合計に含めない）' : '') });
     });
     rows.sort(function (a, b) { return a.next < b.next ? -1 : a.next > b.next ? 1 : 0; });
-    var h = '<div class="cfhead"><h2>' + foldBtn('subs', '定期・サブスク') + '</h2><span class="sub">' + rows.length + '件</span></div>';
+    var h = '<div class="subs-h"><h3 class="subh">定期・サブスク</h3><span class="sub">' + rows.length + '件</span></div>';
     if (!rows.length) { el.innerHTML = h + '<p class="hint" style="margin-top:8px">「＋記録」の「定期・借入」から、給与・家賃・サブスクなど毎月の入出金を登録できます。</p>'; return; }
     h += '<dl class="subtot"><div><dt>毎月の支出</dt><dd class="neg">−' + yen(outM) + '</dd></div><div><dt>年額</dt><dd class="neg">−' + yen(outM * 12) + '</dd></div><div><dt>毎月の収入</dt><dd class="pos">+' + yen(inM) + '</dd></div></dl>';
     h += '<div class="table">' + rows.map(function (x) {

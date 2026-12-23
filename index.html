@@ -1757,7 +1757,7 @@ details.inner>summary{font:500 14px var(--font-ui)}
       order.forEach(function (p) {
         var days = buckets[p.key].days, sum = 0, w = 0, l = 0, ct = {};
         days.forEach(function (d) { var x = E[d].pnl; sum += x; if (x > 0) w++; else if (x < 0) l++; itemsOf(E[d]).forEach(function (it) { if (PCAT[it.cat]) ct[it.cat] = (ct[it.cat] || 0) + it.pnl; }); });
-        var open = state.gOpen[p.key] != null ? state.gOpen[p.key] : false;
+        var open = state.gOpen[p.key] != null ? state.gOpen[p.key] : !!p.cur; /* 現在の期間はデフォルトで開く */
         var first = days[days.length - 1];
         var label = p.none ? '目標なしの期間' : (p.from ? md(p.from) : md(first)) + '〜' + md(p.show);
         body += '<button type="button" class="mhead gsec" data-gsec="' + esc(p.key) + '" aria-expanded="' + open + '"><span>' + label + (p.cur ? '<em class="curtag">現在</em>' : '') +

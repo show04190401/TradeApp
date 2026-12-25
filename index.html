@@ -402,7 +402,8 @@ svg{display:block;max-width:100%}
 .subs-h .subh{margin:0}
 /* 予定表は上の月の切り替えと同じように、スクロールしても画面の上に残す。開いたときは一覧の中だけをスクロールする */
 #c-loans{position:sticky;top:calc(max(8px, env(safe-area-inset-top, 0px)) + 60px);z-index:6;align-self:start}
-#c-loans:not(.collapsed) > .table{max-height:calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px) - 260px);min-height:160px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#c-loans:not(.collapsed) > .table{max-height:calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px) - 260px);min-height:160px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#c-loans > .table .acts{margin-right:0}
 #c-table{overflow:visible}
 .ltabs{display:flex;gap:8px;flex-wrap:wrap}
 .ltabs button{min-height:44px;padding:0 16px;border-radius:var(--rs);border:1px solid var(--line-2);background:transparent;color:var(--fg);font-weight:400;font-size:14px;cursor:pointer}
